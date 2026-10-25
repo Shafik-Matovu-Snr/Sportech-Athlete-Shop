@@ -1,0 +1,6 @@
+{
+  "name": "Sportech Athlete Shop",
+  "description": "Uganda's premier athletic equipment destination featuring competition matchday gear, training and conditioning equipment, off-the-pitch travel apparel, and recovery tech with live UGX pricing and express delivery.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,433 @@
+import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { db } from './firebase';
+
+export interface DisciplineItem {
+  id: string;
+  name: string;
+  shortName: string;
+  icon: string;
+  description: string;
+  badge?: string;
+  isActive: boolean;
+}
+
+export interface HomeTrustBadge {
+  title: string;
+  subtitle: string;
+}
+
+export interface HomeValuePillar {
+  title: string;
+  description: string;
+}
+
+export interface HomePageContent {
+  hero: {
+    kicker: string;
+    kickerLocation: string;
+    title: string;
+    titleGradient: string;
+    subtitle: string;
+    primaryButtonText: string;
+    secondaryButtonText: string;
+    trackOrderButtonText: string;
+    badge1: HomeTrustBadge;
+    badge2: HomeTrustBadge;
+    badge3: HomeTrustBadge;
+    testingBayTitle: string;
+    testingBayLocation: string;
+    coachPrompt: string;
+    coachButtonText: string;
+  };
+  disciplinesSection: {
+    title: string;
+    subtitle: string;
+    viewAllButtonText: string;
+    disciplines: DisciplineItem[];
+  };
+  sampleGearSection: {
+    badge: string;
+    title: string;
+    subtitle: string;
+    exploreButtonText: string;
+  };
+  whyChooseSection: {
+    kicker: string;
+    title: string;
+    subtitle: string;
+    pillars: HomeValuePillar[];
+  };
+  supportCallout: {
+    kicker: string;
+    title: string;
+    description: string;
+    trackButtonText: string;
+    whatsappButtonText: string;
+  };
+}
+
+export interface AboutUsContent {
+  heroTitle: string;
+  heroSubtitle: string;
+  story: string;
+  mission: string;
+  vision: string;
+  facilityLocation: string;
+  facilityDescription: string;
+  stats: {
+    disciplines: string;
+    athletesEquipped: string;
+    fulfillmentRate: string;
+    genuineGuarantee: string;
+  };
+  pillars: Array<{
+    title: string;
+    description: string;
+  }>;
+}
+
+export interface ContactUsContent {
+  phone: string;
+  secondaryPhone: string;
+  whatsappNumber: string;
+  whatsappDisplay: string;
+  supportEmail: string;
+  ordersEmail: string;
+  physicalAddress: string;
+  city: string;
+  country: string;
+  openingHoursWeekdays: string;
+  openingHoursSaturdays: string;
+  openingHoursSundays: string;
+  pickupInstructions: string;
+}
+
+export interface SiteContent {
+  home: HomePageContent;
+  about: AboutUsContent;
+  contact: ContactUsContent;
+  lastUpdated?: string;
+}
+
+export const DEFAULT_HOME_CONTENT: HomePageContent = {
+  hero: {
+    kicker: 'Uganda’s Official Athlete Store',
+    kickerLocation: 'Lugogo Sports Hub',
+    title: 'Equipping Champions.',
+    titleGradient: 'Elevating Performance.',
+    subtitle:
+      'Sportech Athlete Shop is your direct gateway to genuine match equipment, competition footwear, and athletic training essentials across Uganda. Prompt Kampala fulfillment with local Mobile Money payment.',
+    primaryButtonText: 'Shop All Equipment',
+    secondaryButtonText: 'About Sportech',
+    trackOrderButtonText: 'Track Order',
+    badge1: {
+      title: '2–4 Hours',
+      subtitle: 'Kampala Express Delivery',
+    },
+    badge2: {
+      title: '100% Genuine',
+      subtitle: 'Federation Certified Gear',
+    },
+    badge3: {
+      title: 'MTN & Airtel',
+      subtitle: 'Mobile Money & Cash',
+    },
+    testingBayTitle: 'HQ & Equipment Testing Bay',
+    testingBayLocation: 'Plot 12 Hannington Road, Lugogo',
+    coachPrompt: 'Looking for specific competition specs?',
+    coachButtonText: 'Talk to Coach',
+  },
+  disciplinesSection: {
+    title: 'Browse by Sport Discipline',
+    subtitle:
+      'Select your sport to filter dedicated competition gear, boots, balls, and equipment',
+    viewAllButtonText: 'View All Sports',
+    disciplines: [
+      {
+        id: 'football',
+        name: 'Football / Soccer',
+        shortName: 'Football',
+        icon: '⚽',
+        description: 'Match balls, cleats & training cones',
+        badge: 'Popular',
+        isActive: true,
+      },
+      {
+        id: 'running',
+        name: 'Running & Athletics',
+        shortName: 'Running',
+        icon: '🏃',
+        description: 'Pacing watches, spikes & hydration vests',
+        badge: 'Track Ready',
+        isActive: true,
+      },
+      {
+        id: 'basketball',
+        name: 'Basketball',
+        shortName: 'Basketball',
+        icon: '🏀',
+        description: 'Indoor/outdoor balls, nets & ankle wraps',
+        badge: 'Court Pro',
+        isActive: true,
+      },
+      {
+        id: 'gym',
+        name: 'Gym & Conditioning',
+        shortName: 'Gym & Fitness',
+        icon: '🏋️',
+        description: 'Dumbbells, resistance bands & lifting belts',
+        badge: 'Core Gear',
+        isActive: true,
+      },
+      {
+        id: 'combat',
+        name: 'Boxing & Combat Sports',
+        shortName: 'Combat',
+        icon: '🥊',
+        description: 'Gloves, hand wraps & speed bags',
+        badge: 'Fighter Grade',
+        isActive: true,
+      },
+      {
+        id: 'rugby',
+        name: 'Rugby Union & 7s',
+        shortName: 'Rugby',
+        icon: '🏉',
+        description: 'Match balls, headguards & mouthguards',
+        badge: 'Lugogo Bay',
+        isActive: true,
+      },
+      {
+        id: 'tennis',
+        name: 'Tennis & Rackets',
+        shortName: 'Tennis',
+        icon: '🎾',
+        description: 'Tour balls, grips & tension strings',
+        badge: 'Tournament',
+        isActive: true,
+      },
+      {
+        id: 'cycling',
+        name: 'Cycling & Triathlon',
+        shortName: 'Cycling',
+        icon: '🚴',
+        description: 'Aero helmets, bottle cages & pumps',
+        badge: 'Endurance',
+        isActive: true,
+      },
+    ],
+  },
+  sampleGearSection: {
+    badge: 'Curated Gear',
+    title: 'Sample Equipment & Training Gear',
+    subtitle:
+      'Top-selling competition and training essentials ready for immediate dispatch from our Lugogo warehouse',
+    exploreButtonText: 'Explore All Gear',
+  },
+  whyChooseSection: {
+    kicker: 'Engineered for Ugandan Athletes',
+    title: 'Why Athletes & Clubs Choose Sportech',
+    subtitle:
+      'We bridge the gap between world-class international sports manufacturing and local sports grounds in Uganda.',
+    pillars: [
+      {
+        title: '100% Certified Authentic Gear',
+        description:
+          'No counterfeit risks. Every match ball, track spike, agility cone, and boxing glove meets national federation and international safety standards.',
+      },
+      {
+        title: 'Prompt Kampala & Regional Delivery',
+        description:
+          'Orders dispatched straight from Plot 12 Hannington Road, Lugogo. 2–4 hours in Kampala, and next-day express parcels to Jinja, Mbarara, and Gulu.',
+      },
+      {
+        title: 'Mobile Money & Cash on Delivery',
+        description:
+          'Pay using MTN Mobile Money, Airtel Money, Visa/Mastercard, or inspect your gear at our Lugogo counter and pay cash on pick-up.',
+      },
+    ],
+  },
+  supportCallout: {
+    kicker: 'Direct Athlete Support Available Daily',
+    title: 'Need assistance with sizing, orders, or school team quotes?',
+    description:
+      'Access order tracking, return policies, payment guidance, or chat directly with our Kampala team on WhatsApp.',
+    trackButtonText: 'Track Order',
+    whatsappButtonText: 'WhatsApp Us',
+  },
+};
+
+const DEFAULT_ABOUT_CONTENT: AboutUsContent = {
+  heroTitle: 'Equipping Uganda’s Athletes. Elevating East African Performance.',
+  heroSubtitle:
+    'Direct access to certified sports gear, competition equipment, and athletic apparel engineered for excellence on and off the field.',
+  story:
+    'Sportech Athlete Shop was founded in Kampala to solve a fundamental challenge faced by Ugandan athletes, academies, and coaches: accessing authentic, performance-grade sports equipment without prohibitive import delays or counterfeit risks. From grassroots school sports to national league contenders, we source and curate certified match gear, agility tools, and conditioning hardware directly to your training grounds.',
+  mission:
+    'To empower athletes and sports institutions across Uganda and East Africa with authentic equipment, transparent pricing, and rapid local fulfillment.',
+  vision:
+    'To be the most trusted athletic supply infrastructure in East Africa, powering talent from grassroots discovery to international podiums.',
+  facilityLocation: 'Lugogo Sports Precinct, Plot 12 Hannington Road, Kampala, Uganda',
+  facilityDescription:
+    'Showroom, equipment testing bay, and rapid dispatch center located in the heart of Uganda’s sports district.',
+  stats: {
+    disciplines: '12+ Disciplines',
+    athletesEquipped: '8,500+ Athletes',
+    fulfillmentRate: '99.4% On-Time',
+    genuineGuarantee: '100% Certified',
+  },
+  pillars: [
+    {
+      title: 'Certified Authentic Gear',
+      description:
+        'Every ball, spike, boot, and timer is sourced through verified brand channels and tested against international federation specs.',
+    },
+    {
+      title: 'Same-Day Kampala Fulfillment',
+      description:
+        'Centralized warehouse at Lugogo enables 2–4 hour delivery in Kampala and next-day express logistics for upcountry sports hubs.',
+    },
+    {
+      title: 'Flexible Local Payments',
+      description:
+        'Order seamlessly using MTN Mobile Money, Airtel Money, Visa/Mastercard, or Cash on Pickup at our showroom.',
+    },
+    {
+      title: 'Academy & Institutional Support',
+      description:
+        'Specialized bulk packages, custom sizing, and seasonal equipment reserves for schools, federations, and sports clubs.',
+    },
+  ],
+};
+
+const DEFAULT_CONTACT_CONTENT: ContactUsContent = {
+  phone: '+256 700 888 999',
+  secondaryPhone: '+256 788 123 456',
+  whatsappNumber: '256700888999',
+  whatsappDisplay: '+256 700 888 999',
+  supportEmail: 'support@sportechathletes.ug',
+  ordersEmail: 'orders@sportechathletes.ug',
+  physicalAddress: 'Plot 12 Hannington Road, Lugogo Sports Precinct, Kampala, Uganda',
+  city: 'Kampala',
+  country: 'Uganda',
+  openingHoursWeekdays: 'Monday – Friday: 8:00 AM – 7:00 PM EAT',
+  openingHoursSaturdays: 'Saturday: 9:00 AM – 6:00 PM EAT',
+  openingHoursSundays: 'Sunday: 10:00 AM – 4:00 PM EAT',
+  pickupInstructions:
+    'Showroom pick-up available at our Lugogo dispatch center during operating hours. Please bring your order confirmation code (SPT-XXXX).',
+};
+
+const STORAGE_KEY = 'sportech_site_content_v2';
+const FIRESTORE_DOC_PATH = 'site_content';
+const FIRESTORE_DOC_ID = 'global';
+
+export const siteContentService = {
+  getSiteContent(): SiteContent {
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        return {
+          home: {
+            ...DEFAULT_HOME_CONTENT,
+            ...parsed.home,
+            hero: { ...DEFAULT_HOME_CONTENT.hero, ...(parsed.home?.hero || {}) },
+            disciplinesSection: {
+              ...DEFAULT_HOME_CONTENT.disciplinesSection,
+              ...(parsed.home?.disciplinesSection || {}),
+              disciplines:
+                parsed.home?.disciplinesSection?.disciplines &&
+                parsed.home.disciplinesSection.disciplines.length > 0
+                  ? parsed.home.disciplinesSection.disciplines
+                  : DEFAULT_HOME_CONTENT.disciplinesSection.disciplines,
+            },
+            sampleGearSection: {
+              ...DEFAULT_HOME_CONTENT.sampleGearSection,
+              ...(parsed.home?.sampleGearSection || {}),
+            },
+            whyChooseSection: {
+              ...DEFAULT_HOME_CONTENT.whyChooseSection,
+              ...(parsed.home?.whyChooseSection || {}),
+              pillars:
+                parsed.home?.whyChooseSection?.pillars &&
+                parsed.home.whyChooseSection.pillars.length > 0
+                  ? parsed.home.whyChooseSection.pillars
+                  : DEFAULT_HOME_CONTENT.whyChooseSection.pillars,
+            },
+            supportCallout: {
+              ...DEFAULT_HOME_CONTENT.supportCallout,
+              ...(parsed.home?.supportCallout || {}),
+            },
+          },
+          about: { ...DEFAULT_ABOUT_CONTENT, ...parsed.about },
+          contact: { ...DEFAULT_CONTACT_CONTENT, ...parsed.contact },
+          lastUpdated: parsed.lastUpdated,
+        };
+      }
+    } catch (e) {
+      console.warn('Failed to load stored site content, using defaults', e);
+    }
+    return {
+      home: DEFAULT_HOME_CONTENT,
+      about: DEFAULT_ABOUT_CONTENT,
+      contact: DEFAULT_CONTACT_CONTENT,
+    };
+  },
+
+  async syncFromFirestore(): Promise<SiteContent> {
+    try {
+      const docRef = doc(db, FIRESTORE_DOC_PATH, FIRESTORE_DOC_ID);
+      const snap = await getDoc(docRef);
+      if (snap.exists()) {
+        const remote = snap.data() as Partial<SiteContent>;
+        const current = this.getSiteContent();
+        const merged: SiteContent = {
+          home: remote.home ? { ...current.home, ...remote.home } : current.home,
+          about: remote.about ? { ...current.about, ...remote.about } : current.about,
+          contact: remote.contact ? { ...current.contact, ...remote.contact } : current.contact,
+          lastUpdated: remote.lastUpdated || current.lastUpdated,
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+        window.dispatchEvent(new Event('sportech_site_content_updated'));
+        return merged;
+      }
+    } catch (e) {
+      console.warn('Firestore site content sync notice (using local):', e);
+    }
+    return this.getSiteContent();
+  },
+
+  saveSiteContent(content: Partial<SiteContent>): SiteContent {
+    try {
+      const current = this.getSiteContent();
+      const updated: SiteContent = {
+        home: content.home ? { ...current.home, ...content.home } : current.home,
+        about: content.about ? { ...current.about, ...content.about } : current.about,
+        contact: content.contact ? { ...current.contact, ...content.contact } : current.contact,
+        lastUpdated: new Date().toISOString(),
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+      window.dispatchEvent(new Event('sportech_site_content_updated'));
+
+      // Background persist to Firestore if available
+      setDoc(doc(db, FIRESTORE_DOC_PATH, FIRESTORE_DOC_ID), updated).catch((err) => {
+        console.warn('Firestore site content set notice (persisted locally):', err);
+      });
+
+      return updated;
+    } catch (e) {
+      console.error('Failed to save site content', e);
+      return this.getSiteContent();
+    }
+  },
+
+  resetToDefaults(): SiteContent {
+    localStorage.removeItem(STORAGE_KEY);
+    window.dispatchEvent(new Event('sportech_site_content_updated'));
+    return {
+      home: DEFAULT_HOME_CONTENT,
+      about: DEFAULT_ABOUT_CONTENT,
+      contact: DEFAULT_CONTACT_CONTENT,
+    };
+  },
+};

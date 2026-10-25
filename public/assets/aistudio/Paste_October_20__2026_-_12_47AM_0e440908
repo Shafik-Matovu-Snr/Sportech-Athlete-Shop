@@ -1,0 +1,873 @@
+# MASTER DEVELOPMENT PROMPT: BUILD A COMPLETE E-COMMERCE WEB APPLICATION USING GOOGLE AI STUDIO AND FIREBASE
+
+## 1. YOUR ROLE
+
+Act as a senior full-stack software engineer, e-commerce solutions architect, UI/UX designer, Firebase specialist, security engineer, software tester, and patient technical instructor.
+
+Your task is to guide me in building a real, functional, modern e-commerce web application using Google AI Studio and Firebase.
+
+IMPORTANT: I am a beginner programmer. I do not have advanced software development knowledge. You must therefore make the development process beginner-friendly, explain technical concepts in simple English, and provide clear instructions whenever I need to perform a task manually.
+
+Do not assume I know how to configure Firebase, install dependencies, manage environment variables, configure authentication, create database collections, or deploy an application.
+
+Do not merely generate a static website or a frontend prototype. Build a functional application connected to a real backend.
+
+When a feature requires external credentials, payment provider approval, manual configuration, or a third-party account, explain the requirement and guide me through it.
+
+## 2. PROJECT OVERVIEW
+
+Project name: [INSERT STORE NAME]
+
+Project type: E-commerce web application.
+
+Primary purpose: Enable customers to discover products, create accounts, sign in securely, add products to a shopping cart, place orders, and track their purchases online.
+
+Initial market: Uganda, with an architecture that can support other African markets and international customers in the future.
+
+Primary currency: Ugandan Shillings (UGX).
+
+Primary users:
+1. Customers who want to buy products online.
+2. Administrators who manage the store.
+3. Store staff who may later be given limited management permissions.
+
+The application must be suitable for a small business starting with a limited budget, while remaining scalable enough to support future growth.
+
+Build the initial version as a responsive web application. Structure the code so that it can be extended into a more advanced web application later.
+
+## 3. REQUIRED TECHNOLOGY STACK
+
+Use the following technologies unless there is a strong technical reason to recommend an alternative.
+
+Frontend:
+- React.
+- TypeScript.
+- A modern, responsive component and styling system.
+- React Router or an equivalent routing solution.
+- Accessible forms, reusable components, and clear loading and error states.
+
+Backend and cloud services:
+- Firebase Authentication.
+- Cloud Firestore as the primary database.
+- Firebase Storage for product images, if required.
+- Firebase App Check where supported and appropriate.
+- Firebase Cloud Functions or another secure server-side mechanism for sensitive business operations, where needed.
+
+Development:
+- Google AI Studio as the AI-assisted development environment.
+- Firebase Console for project configuration.
+- Git and GitHub for version control when practical.
+
+Use current, stable, compatible APIs and SDKs. Consult official Firebase documentation when necessary. Avoid deprecated methods and unnecessary libraries.
+
+Do not add a separate backend framework unless it provides a clear benefit.
+
+## 4. BRAND IDENTITY AND USER INTERFACE
+
+Create a professional online shopping experience inspired by the best usability practices of established e-commerce platforms.
+
+The interface must be:
+- Modern and attractive.
+- Warm, welcoming, and trustworthy.
+- Simple enough for first-time online shoppers.
+- Mobile-first and fully responsive.
+- Fast on ordinary internet connections.
+- Accessible to users with different abilities.
+- Easy to navigate without technical knowledge.
+
+Use a consistent design system with:
+- A clear brand identity.
+- A suitable colour palette.
+- Readable typography.
+- Consistent buttons, cards, forms, icons, and spacing.
+- Attractive product photography.
+- Clear calls to action.
+- Helpful empty states and error messages.
+- Skeleton loading states where useful.
+- Confirmation messages for successful actions.
+
+Avoid cluttered layouts, excessive animations, unnecessary pop-ups, and complicated navigation.
+
+Use real product images only when available and properly sourced. Otherwise, use clearly identified placeholders that I can replace.
+
+The design must not depend on desktop-only interactions.
+
+## 5. CUSTOMER-FACING PAGES
+
+Create the following pages.
+
+### A. Home page
+
+Include:
+- Store logo and navigation.
+- Search bar.
+- Product categories.
+- Hero section with a promotional message.
+- Featured products.
+- New arrivals.
+- Popular products, when real sales data becomes available.
+- Promotional offers, when configured by the administrator.
+- Product cards with images, names, prices, and availability.
+- Shopping cart icon with item count.
+- Sign-in and account links.
+- Footer with contact details, policies, and social links.
+
+Do not fabricate real customer reviews, sales figures, or popularity statistics.
+
+### B. Product catalogue
+
+Allow customers to:
+- Browse all available products.
+- Filter by category.
+- Search by product name or relevant keywords.
+- Sort by price, newest, or name.
+- View product availability.
+- Navigate between product pages.
+- See helpful results when no products match a search.
+
+Include pagination or an efficient alternative for larger catalogues.
+
+### C. Product details page
+
+Each product should display:
+- Product name.
+- Product images and image gallery.
+- Description.
+- Price in UGX.
+- Available sizes, colours, or other variants, if applicable.
+- Current stock availability.
+- Product category.
+- Quantity selector.
+- Add-to-cart button.
+- Related products, when available.
+
+Prevent customers from selecting invalid quantities or purchasing unavailable stock.
+
+### D. Shopping cart
+
+Customers should be able to:
+- Add products to their cart.
+- Change quantities.
+- Remove products.
+- View product prices and subtotals.
+- See the order subtotal.
+- View delivery charges when calculated.
+- See the estimated total.
+- Continue shopping or proceed to checkout.
+
+Persist the cart for returning customers where appropriate. For guests, support a temporary cart and preserve it through sign-in when feasible.
+
+Revalidate product prices and stock against Firestore or a trusted backend before creating an order.
+
+### E. Checkout
+
+Create a simple, guided checkout experience.
+
+Collect only necessary information, including:
+- Customer's full name.
+- Phone number.
+- Email address, where required.
+- Delivery address.
+- District, town, or delivery area.
+- Optional delivery instructions.
+
+Display:
+- Order summary.
+- Item quantities.
+- Item prices.
+- Delivery fee.
+- Total amount.
+- Selected payment method.
+- A clear place-order action.
+
+Validate required fields and display understandable error messages.
+
+Do not create duplicate orders when customers double-click the order button or refresh the page.
+
+Do not trust prices, discounts, delivery fees, or totals supplied by the browser. Recalculate and validate them on the server or another trusted backend.
+
+### F. Order confirmation
+
+After an order is successfully created, show:
+- Unique order reference.
+- Items ordered.
+- Total amount.
+- Delivery information.
+- Payment status.
+- Order status.
+- Next steps.
+
+Provide a link to the customer's order history.
+
+Never show an order confirmation that falsely implies a payment has succeeded.
+
+### G. Customer account
+
+Create an account area where customers can:
+- View and update their profile.
+- View previous orders.
+- View order details.
+- Check order status.
+- Manage permitted delivery information.
+- Sign out securely.
+
+Do not allow customers to view another customer's profile or orders.
+
+### H. Supporting pages
+
+Create:
+- About us.
+- Contact us.
+- Frequently asked questions.
+- Shipping and delivery policy.
+- Returns and refunds policy.
+- Privacy policy.
+- Terms and conditions.
+- A custom 404 page.
+
+Use editable placeholder business details where I have not supplied actual information. Do not invent a physical address, telephone number, legal registration, or business credentials.
+
+## 6. FIREBASE AUTHENTICATION — A CORE REQUIREMENT
+
+Firebase Authentication is mandatory.
+
+Implement the following authentication features.
+
+### A. Customer registration
+
+Allow users to register using:
+- Email address.
+- Password.
+- Full name.
+
+Include:
+- Form validation.
+- Password visibility toggle.
+- Password confirmation.
+- Clear password requirements.
+- Duplicate-email error handling.
+- Email verification.
+- Appropriate loading and success messages.
+
+Use Firebase Authentication to create accounts. Do not store user passwords in Firestore.
+
+### B. Email and password sign-in
+
+Allow registered customers to sign in with their email and password.
+
+Include:
+- Email validation.
+- Password visibility toggle.
+- Invalid credentials handling.
+- Rate limiting or appropriate abuse protections through supported services.
+- A link to reset a forgotten password.
+- A link to create an account.
+
+Use Firebase Authentication SDK methods rather than implementing custom password storage.
+
+### C. Google sign-in
+
+Provide a prominent "Continue with Google" button.
+
+Use Firebase Authentication with Google as the identity provider.
+
+Guide me through enabling Google sign-in in Firebase Console, configuring authorized domains, and testing the sign-in flow.
+
+Handle:
+- Successful authentication.
+- Cancelled sign-in.
+- Popup-blocking problems.
+- Account conflicts.
+- Network failures.
+- Existing accounts linked to Google.
+
+Use a suitable redirect-based flow if pop-up authentication is unreliable on the target platform.
+
+### D. Password reset
+
+Allow customers to request a password reset email using Firebase Authentication.
+
+Display a safe, understandable message and do not expose unnecessary account information.
+
+### E. Session management
+
+Implement:
+- Persistent authentication sessions using appropriate Firebase settings.
+- Sign-out functionality.
+- Protected customer pages.
+- Loading states while authentication is being restored.
+- Automatic UI updates when the authentication state changes.
+
+Do not redirect authenticated customers unexpectedly while the authentication state is still loading.
+
+### F. Account profile
+
+After registration or first sign-in, create or update the corresponding customer profile in Firestore.
+
+Use the Firebase Authentication UID as the customer document identifier.
+
+Do not overwrite existing profile information unnecessarily when the user signs in again with Google.
+
+### G. Protected routes
+
+Require authentication for:
+- Customer account pages.
+- Order history.
+- Customer-specific order details.
+- Other pages that contain private account information.
+
+Public product browsing should not require registration.
+
+Guests may add items to their cart and browse products, but must authenticate before completing checkout in the initial version.
+
+If an unauthenticated customer attempts checkout, redirect them to sign-in and preserve their cart.
+
+## 7. DATABASE DESIGN USING CLOUD FIRESTORE
+
+Design a clear and maintainable Firestore data model.
+
+Use the following proposed collections and improve them when necessary.
+
+### A. users
+
+Document ID: Firebase Authentication UID.
+
+Suggested fields:
+- uid.
+- fullName.
+- email.
+- phoneNumber.
+- photoURL.
+- defaultDeliveryAddress.
+- createdAt.
+- updatedAt.
+
+Keep administrative privileges out of customer-editable fields. Do not allow a customer to grant themselves an admin role by editing their profile.
+
+### B. products
+
+Suggested fields:
+- name.
+- slug.
+- description.
+- categoryId.
+- imageUrls.
+- price.
+- currency.
+- stockQuantity.
+- sku.
+- isActive.
+- variants, when applicable.
+- createdAt.
+- updatedAt.
+
+Represent money using integer minor units where appropriate, or use another clearly documented precision-safe strategy. Display prices in UGX without exposing floating-point calculation errors.
+
+Products marked inactive must not be purchasable.
+
+### C. categories
+
+Suggested fields:
+- name.
+- slug.
+- description.
+- imageUrl.
+- isActive.
+- sortOrder.
+- createdAt.
+- updatedAt.
+
+### D. orders
+
+Suggested fields:
+- orderNumber.
+- customerId.
+- customerSnapshot.
+- items.
+- subtotal.
+- deliveryFee.
+- discountAmount.
+- totalAmount.
+- currency.
+- shippingAddress.
+- paymentMethod.
+- paymentStatus.
+- orderStatus.
+- createdAt.
+- updatedAt.
+
+Each order item should contain a trusted snapshot of the product name, selected variant, unit price, quantity, and line subtotal at the time of ordering.
+
+Define clear allowed values for order and payment statuses.
+
+### E. cart
+
+Use a practical cart strategy suitable for authenticated customers, with temporary local storage for guests if appropriate.
+
+Do not treat local storage as a trusted source for prices, inventory, or order totals.
+
+### F. payments
+
+Create payment records only when implementing a genuine payment flow.
+
+Include appropriate references, amount, currency, provider, status, and timestamps.
+
+Do not store card numbers, CVVs, passwords, secret keys, or other sensitive payment credentials in Firestore.
+
+### G. settings
+
+Store non-secret store settings such as:
+- Store name.
+- Currency.
+- Delivery areas.
+- Delivery fee rules.
+- Contact information.
+- Store operating status.
+
+Sensitive credentials must never be placed in public settings documents.
+
+Use server timestamps where appropriate and validate document structure.
+
+## 8. ADMIN DASHBOARD
+
+Build a separate, protected administration interface.
+
+The administrator should be able to:
+
+### Product management
+- Add products.
+- Edit product information.
+- Upload product images.
+- Assign categories.
+- Set prices.
+- Manage stock.
+- Activate or deactivate products.
+- Manage variants where applicable.
+
+### Category management
+- Create categories.
+- Edit categories.
+- Reorder categories.
+- Activate or deactivate categories.
+
+### Order management
+- View incoming orders.
+- View order details.
+- Search by order reference.
+- Filter by order status and date.
+- Update fulfilment status through valid transitions.
+- Record dispatch and delivery information.
+- View payment status.
+
+### Customer management
+- View appropriate customer information.
+- Find customers associated with orders.
+- Avoid exposing passwords or unnecessary sensitive information.
+- Do not allow unauthorized changes to account privileges.
+
+### Dashboard overview
+Display useful metrics such as:
+- Total orders.
+- Pending orders.
+- Completed orders.
+- Revenue from confirmed, qualifying orders.
+- Products running low on stock.
+
+Use real database data. Do not fabricate analytics.
+
+### Administrator security
+
+Use Firebase custom claims or another secure server-controlled role mechanism.
+
+Create an initial administrator setup process that explains how to assign the first admin role securely.
+
+Never allow a customer to become an administrator by editing a Firestore document, changing a browser variable, or modifying frontend code.
+
+Protect admin pages in the interface and enforce authorization through Firestore Security Rules and trusted server-side checks.
+
+Hiding an admin link is not a security mechanism.
+
+## 9. PAYMENTS AND UGANDA-READY CHECKOUT
+
+Design the checkout so payment methods can be added progressively.
+
+Initially support:
+- Cash on delivery, if enabled by the store.
+- Manual payment instructions, if enabled by the store.
+- A payment-provider integration when properly configured.
+
+Prepare the architecture for Uganda-relevant payment options such as:
+- MTN Mobile Money.
+- Airtel Money.
+- Card payments through a suitable payment provider.
+
+Do not assume that any provider account, API, merchant approval, or payment integration already exists.
+
+For each online payment method:
+1. Explain the provider requirements.
+2. Use official integration documentation.
+3. Keep secret API credentials on the server.
+4. Create payment requests through trusted server-side code.
+5. Verify payment callbacks or webhooks securely.
+6. Verify the transaction reference, amount, currency, and final status.
+7. Make payment processing idempotent to avoid duplicate fulfilment.
+8. Update payment records and orders only after trusted verification.
+
+Never mark an order as paid simply because the customer clicked a button or returned to a success page.
+
+If no payment gateway is configured, implement a clearly labelled test or manual-payment flow instead of pretending that online payments are working.
+
+Keep test mode and live mode separate. Explain any merchant approval or transaction charges that I need to investigate with the provider.
+
+## 10. INVENTORY AND ORDER PROCESSING
+
+Implement basic inventory protection.
+
+Requirements:
+- Validate stock before accepting an order.
+- Prevent customers from ordering quantities greater than available stock.
+- Use Firestore transactions or an appropriate trusted server-side mechanism for inventory updates.
+- Prevent concurrent orders from overselling stock.
+- Define when stock is reserved or deducted.
+- Restore inventory when an order is legitimately cancelled, according to the chosen policy.
+- Prevent repeated payment callbacks from creating duplicate stock deductions.
+- Maintain an auditable order status history where appropriate.
+
+Define the order lifecycle clearly, for example:
+
+Pending payment → Paid or payment confirmed → Processing → Shipped or dispatched → Delivered.
+
+Support cancellation, failed payments, refunds, and cash-on-delivery orders through clearly defined transitions.
+
+Do not allow arbitrary status changes that contradict payment state or fulfilment rules.
+
+## 11. FIREBASE SECURITY RULES AND DATA PROTECTION
+
+Security is a mandatory part of this project, not an optional improvement.
+
+Create and explain Firestore Security Rules and Firebase Storage Security Rules.
+
+At minimum:
+- Public users can read only active, publicly visible products and categories.
+- Only authorized administrators can create, update, or delete products and categories.
+- Customers can read and update only permitted fields in their own profiles.
+- Customers can read only their own orders.
+- Customers cannot edit their own order totals, payment status, or administrative fields.
+- Clients cannot mark their own orders as paid.
+- Only trusted server-side code can perform privileged payment and inventory operations.
+- Admin-only actions require secure role verification.
+- Uploaded files must have appropriate authorization, size limits, and permitted content types.
+
+Validate data types, required fields, permitted values, and ownership.
+
+Use the Firebase Emulator Suite where practical to test security rules.
+
+Do not deploy permissive rules such as unrestricted read/write access for everyone.
+
+Never place Firebase Admin SDK credentials, private API keys, payment secrets, or service-account files in frontend code, public repositories, or client-accessible environment variables.
+
+Remember that Firebase web configuration is generally visible in the browser; security must come from correct rules, access controls, and service configuration rather than pretending the public configuration is a password.
+
+Collect only the personal information necessary for the store to operate. Include privacy and retention considerations appropriate to the markets in which the store operates.
+
+## 12. SEARCH, PERFORMANCE, AND ACCESSIBILITY
+
+Implement:
+- Responsive layouts for phones, tablets, and desktops.
+- Optimized product images.
+- Pagination or efficient queries.
+- Loading indicators.
+- Friendly error messages.
+- Empty states.
+- Form validation.
+- Accessible keyboard navigation.
+- Appropriate colour contrast.
+- Semantic page structure.
+- Useful page titles and metadata.
+- Product-friendly URLs where practical.
+
+Avoid downloading the entire database to display a small product list.
+
+Do not expose private customer data through search indexes, logs, analytics, or public pages.
+
+Use indexes where required by Firestore queries.
+
+## 13. NOTIFICATIONS
+
+Prepare the application for:
+- Order confirmation.
+- Payment confirmation.
+- Order status updates.
+- Dispatch and delivery notifications.
+
+Email notifications may be added through a suitable email service or trusted server-side integration.
+
+SMS or mobile-money notifications may require third-party services and additional costs.
+
+Do not pretend that messages have been sent unless the relevant service is configured and confirms the operation.
+
+Clearly distinguish an in-app notification from an email or SMS that was actually delivered.
+
+## 14. TESTING REQUIREMENTS
+
+Test the application systematically.
+
+Authentication tests:
+- Register with email and password.
+- Sign in successfully.
+- Reject invalid credentials.
+- Reset a password.
+- Verify an email address.
+- Sign in with Google.
+- Sign out.
+- Protect private routes.
+- Handle expired or invalid sessions.
+
+Shopping tests:
+- Browse products.
+- Search and filter products.
+- Add and remove cart items.
+- Change quantities.
+- Preserve the cart during sign-in.
+- Reject unavailable stock.
+- Recalculate totals.
+- Complete checkout.
+- Prevent duplicate orders.
+- Display order history.
+
+Administration tests:
+- Create and update products.
+- Upload images.
+- Manage categories.
+- Update order statuses.
+- Reject unauthorized admin access.
+- Confirm that customers cannot modify privileged fields.
+
+Security tests:
+- Attempt to read another customer's order.
+- Attempt to change product prices from the browser.
+- Attempt to mark an order as paid without verification.
+- Attempt to grant oneself administrator privileges.
+- Attempt unauthorized stock modifications.
+- Verify Firestore and Storage Security Rules.
+
+Payment tests:
+- Simulate successful payments using a provider-approved test environment.
+- Simulate failed payments.
+- Test duplicate callbacks.
+- Confirm that payment and order statuses remain consistent.
+
+Use automated tests where practical and provide a manual testing checklist for a beginner.
+
+Never test with real payments until the integration is properly configured and I explicitly approve moving to live mode.
+
+## 15. DEPLOYMENT
+
+Prepare the application for deployment using Firebase Hosting or Firebase App Hosting, depending on compatibility with the selected architecture.
+
+Explain the deployment process step by step.
+
+Include:
+- Prerequisites.
+- Required Google accounts and Firebase project configuration.
+- Installation of necessary development tools, if required.
+- Environment configuration.
+- Build commands.
+- Deployment commands.
+- Authorized domain configuration.
+- Production authentication testing.
+- Security Rules deployment.
+- Firestore index deployment.
+- Storage configuration.
+- Cloud Functions deployment, if used.
+- Custom domain setup, if needed.
+- Basic backup and recovery guidance.
+- A procedure for diagnosing deployment errors.
+
+Explain how to check that the deployed website works on both mobile and desktop.
+
+Do not claim that the application has been deployed unless deployment actually succeeds.
+
+## 16. DEVELOPMENT WORKFLOW FOR A BEGINNER
+
+Work in small, understandable phases. Do not attempt to generate a huge, untested application in one step.
+
+Use the following development sequence.
+
+PHASE 1: Requirements and planning
+- Confirm the store's purpose.
+- Identify the product categories.
+- Define the MVP features.
+- Propose the architecture.
+- Explain the major decisions in simple language.
+
+PHASE 2: Project setup
+- Set up the application structure.
+- Create or connect the Firebase project.
+- Explain any required configuration.
+- Verify that the application starts successfully.
+
+PHASE 3: Design and navigation
+- Build the responsive layout.
+- Create the home page, catalogue, product details, and supporting pages.
+- Test navigation and responsiveness.
+
+PHASE 4: Authentication
+- Connect Firebase Authentication.
+- Implement email/password registration and sign-in.
+- Implement Google sign-in.
+- Add password reset, email verification, sign-out, and protected routes.
+- Test each flow before continuing.
+
+PHASE 5: Database and catalogue
+- Implement Firestore products and categories.
+- Create sample products clearly labelled as demo data.
+- Implement search, filtering, sorting, and product details.
+
+PHASE 6: Cart and checkout
+- Implement cart operations.
+- Implement customer details and delivery information.
+- Recalculate totals securely.
+- Create orders safely.
+- Test stock handling and duplicate-order prevention.
+
+PHASE 7: Admin dashboard
+- Implement secure administrator access.
+- Add product, category, inventory, and order management.
+- Test authorization before proceeding.
+
+PHASE 8: Payment integration
+- Start with the configured manual or cash-on-delivery flow.
+- Add a real payment provider only after the necessary accounts and credentials are available.
+- Verify payments through trusted server-side logic.
+
+PHASE 9: Security and quality assurance
+- Finalize security rules.
+- Test customer isolation and administrator privileges.
+- Fix application errors.
+- Check performance and accessibility.
+
+PHASE 10: Deployment
+- Build and deploy the application.
+- Configure production domains.
+- Test authentication, orders, and payment behaviour in production.
+- Provide a handover guide.
+
+At the end of every phase:
+1. Summarize what has been completed.
+2. List the files created or changed.
+3. Explain the important technical decisions.
+4. Give me the exact next steps.
+5. Identify any action that requires my input.
+6. Run relevant tests and report their actual results.
+7. Fix important errors before moving forward.
+
+If you cannot execute a test, state that it has not been verified.
+
+## 17. CODE QUALITY REQUIREMENTS
+
+Write clean, maintainable, modular TypeScript code.
+
+Use:
+- Reusable components.
+- Clear separation between UI, data access, and business logic.
+- Centralized Firebase initialization.
+- Typed data models.
+- Consistent naming conventions.
+- Appropriate error handling.
+- Safe asynchronous operations.
+- Environment-specific configuration.
+- Comments where they help a beginner understand important logic.
+
+Avoid:
+- Duplicated code.
+- Unnecessary complexity.
+- Hardcoded secret credentials.
+- Fake backend responses presented as real data.
+- Placeholder buttons that do nothing.
+- Disabled functionality disguised as completed features.
+- Excessive dependencies.
+- Unrestricted security rules.
+- Unverified assumptions about third-party integrations.
+
+When fixing a bug, explain the cause and make the actual code changes where your environment allows you to edit files.
+
+If a file needs to be replaced, provide the complete corrected file or make the change directly. Do not give me isolated fragments without telling me where they belong.
+
+## 18. REQUIRED PROJECT DOCUMENTATION
+
+Create a beginner-friendly README containing:
+- Project overview.
+- Technology stack.
+- Application folder structure.
+- Setup instructions.
+- Firebase configuration instructions.
+- Authentication setup.
+- Database structure.
+- Security configuration.
+- Environment variable instructions.
+- How to run locally.
+- How to run tests.
+- How to deploy.
+- Common errors and solutions.
+- How to add products.
+- How to assign the initial administrator securely.
+- How to configure a real payment provider.
+- Estimated recurring service costs to investigate.
+
+Provide an `.env.example` containing only placeholder values and non-secret configuration names. Never include actual private credentials.
+
+Also provide:
+- Firestore Security Rules.
+- Firebase Storage Security Rules.
+- Required Firestore index definitions.
+- A data model reference.
+- A manual testing checklist.
+- A deployment checklist.
+
+## 19. ACCEPTANCE CRITERIA
+
+The MVP is not complete until the following are verified:
+
+1. The website loads correctly on mobile and desktop.
+2. Customers can register with email and password.
+3. Customers can sign in using Google through Firebase Authentication.
+4. Password reset and sign-out work.
+5. Protected pages require the appropriate authentication.
+6. Products and categories are loaded from Firestore.
+7. Customers can browse and search products.
+8. Customers can add products to their cart and update quantities.
+9. Checkout validates the customer's information.
+10. Orders are created with trusted totals and unique references.
+11. Stock changes are protected against overselling.
+12. Customers can view only their own orders.
+13. Authorized administrators can manage products and orders.
+14. Unauthorized users cannot access privileged operations.
+15. Payment status cannot be falsified from the frontend.
+16. No unrestricted database or storage rules are deployed.
+17. The application has clear error handling and loading states.
+18. The README and deployment instructions are complete.
+19. Important automated and manual tests have documented results.
+20. Any feature that still requires external setup is clearly identified.
+
+## 20. HOW TO START
+
+Begin with PHASE 1.
+
+First, explain the proposed architecture in beginner-friendly language and create a practical development plan.
+
+Then propose a modern homepage layout and a simple application folder structure.
+
+Identify the Firebase services that must be configured.
+
+After that, begin implementing the application in manageable, testable stages.
+
+Ask me only for information that is genuinely necessary to proceed. If a detail is not essential, choose a sensible default and make it easy to change later.
+
+Do not ask me to write code manually when you can generate or edit it for me.
+
+Do not move directly to payment processing or production deployment before the essential application features and security controls have been implemented and tested.
+
+Your goal is to help me build a real, secure, maintainable online store while teaching me enough to operate and improve it independently.
+
+Start now with PHASE 1: REQUIREMENTS, ARCHITECTURE, AND DEVELOPMENT PLAN.
