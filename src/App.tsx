@@ -46,6 +46,18 @@ function Storefront() {
   const [authNoticeMessage, setAuthNoticeMessage] = useState<string | null>(null);
   const [isAdminOpen, setIsAdminOpen] = useState(false);
   const [confirmedOrder, setConfirmedOrder] = useState<Order | null>(null);
+  const [accountInitialTab, setAccountInitialTab] = useState<'profile' | 'orders' | 'auth'>('profile');
+  const [adminInitialTab, setAdminInitialTab] = useState<'overview' | 'products' | 'orders' | 'pickup_points' | 'home_cms' | 'content' | 'payments'>('overview');
+
+  const handleOpenUserOrders = () => {
+    setAccountInitialTab('orders');
+    setIsAccountOpen(true);
+  };
+
+  const handleOpenAdminOrders = () => {
+    setAdminInitialTab('orders');
+    setIsAdminOpen(true);
+  };
 
   // Listen for global auth requirement events (e.g., trying to add to cart without login)
   useEffect(() => {
@@ -143,8 +155,16 @@ function Storefront() {
           setActiveScreen('catalog');
         }}
         onNavigate={handleNavigate}
-        onOpenAccount={() => setIsAccountOpen(true)}
-        onOpenAdmin={() => setIsAdminOpen(true)}
+        onOpenAccount={() => {
+          setAccountInitialTab('profile');
+          setIsAccountOpen(true);
+        }}
+        onOpenAdmin={() => {
+          setAdminInitialTab('overview');
+          setIsAdminOpen(true);
+        }}
+        onOpenUserOrders={handleOpenUserOrders}
+        onOpenAdminOrders={handleOpenAdminOrders}
         isMobileOpen={isMobileSidebarOpen}
         onCloseMobile={() => setIsMobileSidebarOpen(false)}
       />
@@ -525,9 +545,11 @@ function Storefront() {
         }}
         onOpenAdmin={() => {
           setIsAccountOpen(false);
+          setAdminInitialTab('overview');
           setIsAdminOpen(true);
         }}
         authNotice={authNoticeMessage}
+        initialTab={accountInitialTab}
       />
 
       {/* Admin CRUD Portal Modal */}
@@ -535,6 +557,7 @@ function Storefront() {
         isOpen={isAdminOpen}
         onClose={() => setIsAdminOpen(false)}
         onRefreshCatalog={loadCatalog}
+        initialTab={adminInitialTab}
       />
     </div>
   );

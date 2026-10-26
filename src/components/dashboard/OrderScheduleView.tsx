@@ -217,7 +217,7 @@ export const OrderScheduleView: React.FC<OrderScheduleViewProps> = ({
                 {orders.map((ord) => {
                   let itemsParsed: OrderItemSnapshot[] = [];
                   try {
-                    itemsParsed = JSON.parse(ord.items);
+                    itemsParsed = typeof ord.items === 'string' ? JSON.parse(ord.items) : (Array.isArray(ord.items) ? ord.items : []);
                   } catch {
                     itemsParsed = [];
                   }
@@ -241,12 +241,34 @@ export const OrderScheduleView: React.FC<OrderScheduleViewProps> = ({
                           Deliver to: {ord.customerName} · {ord.district}
                         </p>
                         <p className="text-[11px] text-slate-400 mt-0.5">{ord.deliveryAddress}</p>
+                        {ord.transactionReference && (
+                          <p className="text-[10px] font-mono text-slate-500 mt-1">
+                            Txn Ref: <span className="text-slate-800 font-semibold">{ord.transactionReference}</span>
+                          </p>
+                        )}
                       </div>
 
                       <div className="pt-2 border-t border-slate-200/70 flex items-center justify-between text-xs">
-                        <span className="text-slate-500 font-mono text-[11px]">
-                          {formatDate(ord.createdAt)}
-                        </span>
+                        <div className="flex items-center gap-2">
+                          <span className="text-slate-500 font-mono text-[11px]">
+                            {formatDate(ord.createdAt)}
+                          </span>
+                          <span
+                            className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                              ord.paymentStatus === 'paid'
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : ord.paymentStatus === 'pending_verification'
+                                ? 'bg-amber-100 text-amber-800'
+                                : 'bg-blue-100 text-blue-800'
+                            }`}
+                          >
+                            {ord.paymentStatus === 'paid'
+                              ? '✓ Paid'
+                              : ord.paymentStatus === 'pending_verification'
+                              ? '⏳ Verifying'
+                              : 'COD'}
+                          </span>
+                        </div>
                         <span className="font-black text-[#111111] tabular-nums">
                           {formatUGX(ord.totalAmount)}
                         </span>

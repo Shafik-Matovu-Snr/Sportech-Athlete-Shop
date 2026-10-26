@@ -13,6 +13,7 @@ interface AccountModalProps {
   onClose: () => void;
   onOpenAdmin: () => void;
   authNotice?: string | null;
+  initialTab?: 'profile' | 'orders' | 'auth';
 }
 
 export const AccountModal: React.FC<AccountModalProps> = ({
@@ -20,6 +21,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
   onClose,
   onOpenAdmin,
   authNotice,
+  initialTab,
 }) => {
   const {
     user,
@@ -35,7 +37,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
     setDemoAdminMode,
   } = useAuth();
 
-  const [activeTab, setActiveTab] = useState<'profile' | 'orders' | 'auth'>('profile');
+  const [activeTab, setActiveTab] = useState<'profile' | 'orders' | 'auth'>(initialTab || 'profile');
   const [authMode, setAuthMode] = useState<'signin' | 'register' | 'forgot'>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -58,13 +60,15 @@ export const AccountModal: React.FC<AccountModalProps> = ({
 
   useEffect(() => {
     if (isOpen) {
-      if (!user || authNotice) {
+      if (initialTab) {
+        setActiveTab(initialTab);
+      } else if (!user || authNotice) {
         setActiveTab('auth');
       } else {
         setActiveTab('profile');
       }
     }
-  }, [isOpen, user, authNotice]);
+  }, [isOpen, user, authNotice, initialTab]);
 
   useEffect(() => {
     if (userProfile || user) {
@@ -101,19 +105,52 @@ export const AccountModal: React.FC<AccountModalProps> = ({
 
   if (!isOpen) return null;
 
-  const handleGoogleAuth = async () => {
+  const handleSwitchAuthMode = (mode: 'signin' | 'register' | 'forgot') => {
+    setAuthMode(mode);
+    setAuthError(null);
+    setAuthSuccess(null);
+    setPassword('');
+    setConfirmPassword('');
+    if (mode === 'register') {
+      setEmail('');
+      setFullName('');
+    }
+  };
+
+  const handleSignOut = async () => {
+    await logout();
+    setEmail('');
+    setPassword('');
+    setConfirmPassword('');
+    setFullName('');
+    setAuthError(null);
+    setAuthSuccess(null);
+    setAuthMode('register');
+    setActiveTab('auth');
+  };
+
+  const handleGoogleAuth = async (preferRedirect = false) => {
     setAuthError(null);
     setIsSubmitting(true);
     try {
-      await signInWithGoogle();
+      await signInWithGoogle(preferRedirect);
       setActiveTab('profile');
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Google sign-in failed.';
-      setAuthError(
-        msg.includes('popup') || msg.includes('blocked')
-          ? 'Google sign-in popup was blocked by browser sandbox. You can use standard email login below or create a test athlete account.'
-          : msg
-      );
+      const fbErr = err as { code?: string; message?: string };
+      if (fbErr?.code === 'auth/popup-closed-by-user') {
+        setAuthError('Google sign-in was closed before completing.');
+      } else if (
+        fbErr?.code === 'auth/popup-blocked' ||
+        fbErr?.message?.includes('popup-blocked') ||
+        fbErr?.message?.includes('popup')
+      ) {
+        setAuthError(
+          'Google popup was blocked by browser sandbox settings. Click "Open Google via Full Redirect" below or enter your email to sign in.'
+        );
+      } else {
+        const msg = err instanceof Error ? err.message : 'Google sign-in failed.';
+        setAuthError(msg);
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -127,18 +164,18 @@ export const AccountModal: React.FC<AccountModalProps> = ({
 
     try {
       if (authMode === 'forgot') {
-        if (!email) throw new Error('Please enter your email address.');
-        await resetPassword(email);
+        if (!email.trim()) throw new Error('Please enter your email address.');
+        await resetPassword(email.trim());
         setAuthSuccess('Password reset link sent to your email.');
       } else if (authMode === 'register') {
-        if (!email || !password) throw new Error('Please enter email and password.');
+        if (!email.trim() || !password) throw new Error('Please enter email and password.');
         if (password !== confirmPassword) throw new Error('Passwords do not match.');
         if (password.length < 6) throw new Error('Password must be at least 6 characters.');
-        await registerWithEmail(email, password, fullName);
+        await registerWithEmail(email.trim(), password, fullName.trim());
         setActiveTab('profile');
       } else {
-        if (!email || !password) throw new Error('Please enter email and password.');
-        await signInWithEmail(email, password);
+        if (!email.trim() || !password) throw new Error('Please enter email and password.');
+        await signInWithEmail(email.trim(), password);
         setActiveTab('profile');
       }
     } catch (err: unknown) {
@@ -274,14 +311,25 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                           </span>
                         </div>
                       </div>
-                      <button
-                        type="button"
-                        onClick={logout}
-                        className="text-xs text-[#D92D20] hover:bg-red-50 px-3 py-2 rounded-lg flex items-center gap-1.5 font-semibold cursor-pointer border border-red-200 transition-colors shrink-0"
-                      >
-                        <LogOut className="w-3.5 h-3.5" />
-                        <span>Sign Out</span>
-                      </button>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={handleSignOut}
+                          className="text-xs text-[#245BFF] hover:bg-blue-50 px-3 py-2 rounded-lg flex items-center gap-1.5 font-semibold cursor-pointer border border-blue-200 transition-colors shrink-0"
+                          title="Sign out and create a brand new athlete account"
+                        >
+                          <User className="w-3.5 h-3.5" />
+                          <span>+ New Athlete Signup</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleSignOut}
+                          className="text-xs text-[#D92D20] hover:bg-red-50 px-3 py-2 rounded-lg flex items-center gap-1.5 font-semibold cursor-pointer border border-red-200 transition-colors shrink-0"
+                        >
+                          <LogOut className="w-3.5 h-3.5" />
+                          <span>Sign Out</span>
+                        </button>
+                      </div>
                     </div>
 
                     {/* Dedicated Admin Portal & CRUD Card - Appears on Account page after Admin logs in */}
@@ -526,8 +574,17 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                             </span>
                           </div>
 
-                          <div className="text-slate-600">
-                            <p className="font-semibold text-[#111111]">{ord.deliveryAddress}, {ord.district}</p>
+                          <div className="text-slate-600 space-y-0.5">
+                            {ord.fulfillmentType === 'pickup' ? (
+                              <div className="flex items-center gap-1.5 text-[#245BFF] font-semibold">
+                                <span className="text-[10px] bg-blue-100 text-[#245BFF] px-1.5 py-0.5 rounded font-bold">
+                                  Station Pickup
+                                </span>
+                                <span className="text-[#111111] font-bold">{ord.pickupLocationName || ord.deliveryAddress}</span>
+                              </div>
+                            ) : (
+                              <p className="font-semibold text-[#111111]">{ord.deliveryAddress}, {ord.district}</p>
+                            )}
                             <p className="text-slate-400 text-[11px] font-mono">{formatDate(ord.createdAt)}</p>
                           </div>
 
@@ -559,7 +616,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
 
                 <div className="flex border-b border-slate-200 text-xs font-semibold gap-4 mb-4">
                   <button
-                    onClick={() => setAuthMode('signin')}
+                    onClick={() => handleSwitchAuthMode('signin')}
                     className={`pb-2 border-b-2 cursor-pointer ${
                       authMode === 'signin' ? 'border-[#245BFF] text-[#245BFF]' : 'border-transparent text-slate-500'
                     }`}
@@ -567,7 +624,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                     Sign In
                   </button>
                   <button
-                    onClick={() => setAuthMode('register')}
+                    onClick={() => handleSwitchAuthMode('register')}
                     className={`pb-2 border-b-2 cursor-pointer ${
                       authMode === 'register' ? 'border-[#245BFF] text-[#245BFF]' : 'border-transparent text-slate-500'
                     }`}
@@ -575,7 +632,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                     Create Account
                   </button>
                   <button
-                    onClick={() => setAuthMode('forgot')}
+                    onClick={() => handleSwitchAuthMode('forgot')}
                     className={`pb-2 border-b-2 cursor-pointer ${
                       authMode === 'forgot' ? 'border-[#245BFF] text-[#245BFF]' : 'border-transparent text-slate-500'
                     }`}
@@ -673,32 +730,47 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                 </div>
 
                 {/* Google Sign-in button */}
-                <button
-                  type="button"
-                  onClick={handleGoogleAuth}
-                  disabled={isSubmitting}
-                  className="w-full py-2.5 btn-secondary rounded-lg text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer shadow-2xs hover:border-[#245BFF]"
-                >
-                  <svg className="w-4 h-4" viewBox="0 0 24 24">
-                    <path
-                      fill="#4285F4"
-                      d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                    />
-                    <path
-                      fill="#34A853"
-                      d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                    />
-                    <path
-                      fill="#FBBC05"
-                      d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
-                    />
-                    <path
-                      fill="#EA4335"
-                      d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
-                    />
-                  </svg>
-                  <span>Google Account</span>
-                </button>
+                <div className="space-y-2">
+                  <button
+                    type="button"
+                    onClick={() => handleGoogleAuth(false)}
+                    disabled={isSubmitting}
+                    className="w-full py-2.5 btn-secondary rounded-lg text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer shadow-2xs hover:border-[#245BFF]"
+                  >
+                    <svg className="w-4 h-4" viewBox="0 0 24 24">
+                      <path
+                        fill="#4285F4"
+                        d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                      />
+                      <path
+                        fill="#34A853"
+                        d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                      />
+                      <path
+                        fill="#FBBC05"
+                        d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
+                      />
+                      <path
+                        fill="#EA4335"
+                        d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
+                      />
+                    </svg>
+                    <span>Sign in with Google</span>
+                  </button>
+
+                  {/* Fallback button if popup was blocked by browser sandbox */}
+                  {authError && (authError.includes('popup') || authError.includes('blocked')) && (
+                    <button
+                      type="button"
+                      onClick={() => handleGoogleAuth(true)}
+                      disabled={isSubmitting}
+                      className="w-full py-2 bg-blue-50 hover:bg-blue-100 text-[#245BFF] border border-blue-200 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                    >
+                      <Sparkles className="w-3.5 h-3.5" />
+                      <span>Open Google via Full Redirect</span>
+                    </button>
+                  )}
+                </div>
               </div>
             )}
           </div>

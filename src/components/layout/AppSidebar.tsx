@@ -11,6 +11,7 @@ import {
   ChevronDown,
   ChevronRight,
   Filter,
+  ShoppingBag,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { SportCategory } from '../../types';
@@ -37,6 +38,8 @@ interface AppSidebarProps {
   onNavigate: (screen: ActiveScreen) => void;
   onOpenAccount: () => void;
   onOpenAdmin: () => void;
+  onOpenUserOrders?: () => void;
+  onOpenAdminOrders?: () => void;
   isMobileOpen?: boolean;
   onCloseMobile?: () => void;
 }
@@ -48,6 +51,8 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
   onNavigate,
   onOpenAccount,
   onOpenAdmin,
+  onOpenUserOrders,
+  onOpenAdminOrders,
   isMobileOpen = false,
   onCloseMobile,
 }) => {
@@ -251,9 +256,54 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                   activeScreen === 'schedule' ? 'text-[#245BFF]' : 'text-slate-400'
                 }`}
               />
-              <span>Schedule &amp; Orders</span>
+              <span>Schedule &amp; Calendar</span>
             </button>
 
+            {/* 4. My Orders (Athlete Direct Tracking) */}
+            <button
+              type="button"
+              onClick={() => {
+                if (onOpenUserOrders) {
+                  onOpenUserOrders();
+                } else {
+                  onOpenAccount();
+                }
+                if (onCloseMobile) onCloseMobile();
+              }}
+              className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:text-slate-900 hover:bg-[#F8FAFC] transition-all cursor-pointer group"
+              title="View my personal orders, tracking, and collection slips"
+            >
+              <div className="flex items-center gap-3">
+                <ShoppingBag className="w-4 h-4 text-slate-400 group-hover:text-[#245BFF] transition-colors" />
+                <span>My Orders</span>
+              </div>
+              <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-blue-50 text-[#245BFF] border border-blue-100">
+                User
+              </span>
+            </button>
+
+            {/* 5. Customer Orders (Admin Order Management) */}
+            <button
+              type="button"
+              onClick={() => {
+                if (onOpenAdminOrders) {
+                  onOpenAdminOrders();
+                } else {
+                  onOpenAdmin();
+                }
+                if (onCloseMobile) onCloseMobile();
+              }}
+              className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:text-slate-900 hover:bg-[#F8FAFC] transition-all cursor-pointer group"
+              title="View all incoming customer orders, verify MoMo payments, and update dispatch"
+            >
+              <div className="flex items-center gap-3">
+                <ShieldCheck className="w-4 h-4 text-amber-500 group-hover:text-amber-600 transition-colors" />
+                <span>Customer Orders</span>
+              </div>
+              <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+                Admin
+              </span>
+            </button>
 
             {/* Separator */}
             <div className="pt-2 pb-1">

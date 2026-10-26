@@ -76,8 +76,17 @@ export interface CartItem {
 }
 
 export type OrderStatus = 'pending' | 'confirmed' | 'processing' | 'dispatched' | 'delivered' | 'cancelled';
-export type PaymentStatus = 'pending' | 'paid' | 'failed' | 'cod_confirmed';
-export type PaymentMethod = 'cod' | 'mobile_money' | 'mobile_money_mtn' | 'mobile_money_airtel' | 'card_test';
+export type PaymentStatus = 'pending' | 'paid' | 'failed' | 'cod_confirmed' | 'pending_verification' | 'refunded';
+export type PaymentMethod =
+  | 'cod'
+  | 'mobile_money'
+  | 'flutterwave'
+  | 'pesapal'
+  | 'mtn_momo_direct'
+  | 'airtel_direct'
+  | 'mobile_money_mtn'
+  | 'mobile_money_airtel'
+  | 'card_test';
 
 export interface OrderItemSnapshot {
   productId: string;
@@ -91,6 +100,22 @@ export interface OrderItemSnapshot {
   selectedSize?: string;
 }
 
+export type FulfillmentType = 'delivery' | 'pickup';
+
+export interface PickupLocation {
+  id: string;
+  name: string;
+  address: string;
+  district: string;
+  contactPhone: string;
+  contactPerson?: string;
+  operatingHours: string;
+  instructions?: string;
+  isActive: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
 export interface Order {
   id?: string;
   orderNumber: string;
@@ -101,6 +126,11 @@ export interface Order {
   deliveryAddress: string;
   district: string;
   deliveryInstructions?: string;
+  fulfillmentType?: FulfillmentType;
+  pickupLocationId?: string;
+  pickupLocationName?: string;
+  pickupLocationAddress?: string;
+  pickupContactPhone?: string;
   items: string; // JSON encoded OrderItemSnapshot[]
   subtotal: number;
   deliveryFee: number;
@@ -109,8 +139,40 @@ export interface Order {
   paymentMethod: PaymentMethod;
   paymentStatus: PaymentStatus;
   orderStatus: OrderStatus;
+  transactionReference?: string;
+  paymentGateway?: string;
+  settlementStatus?: 'unsettled' | 'settled_to_bank' | 'pending_verification';
+  paymentDetails?: string;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface FlutterwaveConfig {
+  enabled: boolean;
+  publicKey: string;
+  isLive: boolean;
+}
+
+export interface PesapalConfig {
+  enabled: boolean;
+  consumerKey: string;
+  isLive: boolean;
+}
+
+export interface DirectMoMoConfig {
+  enabled: boolean;
+  mtnMerchantCode: string;
+  mtnAccountName: string;
+  airtelMerchantCode: string;
+  airtelAccountName: string;
+  instructions: string;
+}
+
+export interface PaymentConfig {
+  flutterwave: FlutterwaveConfig;
+  pesapal: PesapalConfig;
+  directMoMo: DirectMoMoConfig;
+  codEnabled: boolean;
 }
 
 export interface UserProfile {

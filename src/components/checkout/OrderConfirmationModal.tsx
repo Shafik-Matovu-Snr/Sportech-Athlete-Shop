@@ -111,6 +111,50 @@ export const OrderConfirmationModal: React.FC<OrderConfirmationModalProps> = ({
               </div>
             </div>
 
+            {/* Payment & Settlement Receipt Card */}
+            <div className="p-3.5 bg-blue-50/60 border border-blue-200/80 rounded-xl space-y-2">
+              <div className="flex items-center justify-between text-[11px]">
+                <span className="font-bold text-slate-800 uppercase tracking-wider">Payment &amp; Settlement</span>
+                <span
+                  className={`px-2 py-0.5 rounded-full font-bold text-[10px] ${
+                    order.paymentStatus === 'paid'
+                      ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                      : order.paymentStatus === 'pending_verification'
+                      ? 'bg-amber-100 text-amber-800 border border-amber-300'
+                      : 'bg-blue-100 text-blue-800 border border-blue-300'
+                  }`}
+                >
+                  {order.paymentStatus === 'paid'
+                    ? '✓ Paid & Verified'
+                    : order.paymentStatus === 'pending_verification'
+                    ? '⏳ Telco Verification Queued'
+                    : '📦 Cash on Delivery'}
+                </span>
+              </div>
+
+              <div className="text-xs space-y-1 text-slate-700">
+                <div className="flex justify-between">
+                  <span className="text-slate-500">Method:</span>
+                  <span className="font-semibold text-slate-900">{order.paymentGateway || order.paymentMethod}</span>
+                </div>
+                {order.transactionReference && (
+                  <div className="flex justify-between items-center">
+                    <span className="text-slate-500">Transaction Ref:</span>
+                    <span className="font-mono font-bold text-slate-900 bg-white px-2 py-0.5 rounded border border-blue-200 text-[11px]">
+                      {order.transactionReference}
+                    </span>
+                  </div>
+                )}
+                <div className="text-[11px] text-slate-500 pt-1 border-t border-blue-200/50">
+                  {order.paymentStatus === 'paid'
+                    ? 'Funds successfully transferred and routed to store merchant settlement account.'
+                    : order.paymentStatus === 'pending_verification'
+                    ? 'Telco reference received. Store dispatch desk is confirming funds transfer.'
+                    : 'Payment will be settled in cash directly to the Lugogo courier on delivery.'}
+                </div>
+              </div>
+            </div>
+
             {/* Total */}
             <div className="pt-3 border-t border-slate-200 flex justify-between items-baseline font-black">
               <span className="text-slate-600 text-xs">Total Amount</span>

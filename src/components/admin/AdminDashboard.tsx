@@ -21,6 +21,7 @@ import {
   RotateCcw,
   Home,
   AlertCircle,
+  MapPin,
 } from 'lucide-react';
 import { Product, Order, OrderStatus, PaymentStatus, SportCategory, ProductSegment } from '../../types';
 import {
@@ -41,22 +42,33 @@ import {
 } from '../../services/siteContent';
 import { ProductImageManager } from './ProductImageManager';
 import { HomePageCMS } from './HomePageCMS';
+import { PaymentSettingsManager } from './PaymentSettingsManager';
+import { PickupLocationsManager } from './PickupLocationsManager';
+import { CreditCard as PaymentIcon } from 'lucide-react';
 
 interface AdminDashboardProps {
   isOpen: boolean;
   onClose: () => void;
   onRefreshCatalog: () => void;
+  initialTab?: 'overview' | 'products' | 'orders' | 'pickup_points' | 'home_cms' | 'content' | 'payments';
 }
 
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   isOpen,
   onClose,
   onRefreshCatalog,
+  initialTab,
 }) => {
-  const [activeTab, setActiveTab] = useState<'overview' | 'products' | 'orders' | 'home_cms' | 'content'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'products' | 'orders' | 'pickup_points' | 'home_cms' | 'content' | 'payments'>(initialTab || 'overview');
   const [products, setProducts] = useState<Product[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (isOpen && initialTab) {
+      setActiveTab(initialTab);
+    }
+  }, [isOpen, initialTab]);
 
   // Home Page CMS State
   const [homeForm, setHomeForm] = useState<HomePageContent>(() => siteContentService.getSiteContent().home);
@@ -489,6 +501,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </button>
             <button
               onClick={() => {
+                setActiveTab('pickup_points');
+                setIsEditingProduct(false);
+              }}
+              className={`py-3 px-4 border-b-2 cursor-pointer transition-colors flex items-center gap-1.5 ${
+                activeTab === 'pickup_points'
+                  ? 'border-[#245BFF] text-[#245BFF] font-bold'
+                  : 'border-transparent text-slate-600 hover:text-[#111111]'
+              }`}
+            >
+              <MapPin className="w-3.5 h-3.5 text-[#245BFF]" />
+              <span>Pickup Points</span>
+            </button>
+            <button
+              onClick={() => {
                 setActiveTab('home_cms');
                 setIsEditingProduct(false);
               }}
@@ -514,6 +540,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             >
               <FileText className="w-3.5 h-3.5" />
               <span>About &amp; Contact CMS</span>
+            </button>
+            <button
+              onClick={() => {
+                setActiveTab('payments');
+                setIsEditingProduct(false);
+              }}
+              className={`py-3 px-4 border-b-2 cursor-pointer transition-colors flex items-center gap-1.5 ${
+                activeTab === 'payments'
+                  ? 'border-[#245BFF] text-[#245BFF] font-bold'
+                  : 'border-transparent text-slate-600 hover:text-[#111111]'
+              }`}
+            >
+              <PaymentIcon className="w-3.5 h-3.5 text-[#245BFF]" />
+              <span>Payment &amp; Settlement</span>
             </button>
           </div>
 
@@ -1131,8 +1171,25 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             </td>
 
                             <td className="py-3 px-3">
-                              <span className="font-semibold text-slate-700 block">{ord.district}</span>
-                              <span className="text-[11px] text-slate-500 line-clamp-1">{ord.deliveryAddress}</span>
+                              {ord.fulfillmentType === 'pickup' ? (
+                                <div className="space-y-0.5">
+                                  <span className="inline-flex items-center gap-1 font-bold text-[#245BFF] bg-blue-50 border border-blue-200 px-1.5 py-0.5 rounded text-[10px] uppercase">
+                                    <MapPin className="w-3 h-3 shrink-0" />
+                                    <span>Station Pickup</span>
+                                  </span>
+                                  <span className="font-bold text-[#111111] block text-xs mt-0.5">
+                                    {ord.pickupLocationName || 'Sportech Collection Hub'}
+                                  </span>
+                                  <span className="text-[10px] text-slate-500 line-clamp-1">
+                                    {ord.pickupLocationAddress || 'Customer Self-Collection'}
+                                  </span>
+                                </div>
+                              ) : (
+                                <div>
+                                  <span className="font-semibold text-slate-700 block">{ord.district}</span>
+                                  <span className="text-[11px] text-slate-500 line-clamp-1">{ord.deliveryAddress}</span>
+                                </div>
+                              )}
                             </td>
 
                             <td className="py-3 px-3 text-right font-black text-[#111111] tabular-nums">
@@ -1166,22 +1223,55 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             </td>
 
                             <td className="py-3 px-3">
-                              <select
-                                value={ord.paymentStatus}
-                                onChange={(e) =>
-                                  handleUpdateOrderStatus(
-                                    ord.id || '',
-                                    ord.orderStatus,
-                                    e.target.value as PaymentStatus
-                                  )
-                                }
-                                className="text-xs py-1 px-2 rounded-md bg-[#F8FAFC] border border-slate-200 text-slate-700 font-semibold cursor-pointer"
-                              >
-                                <option value="pending">Pending</option>
-                                <option value="cod_confirmed">COD Confirmed</option>
-                                <option value="paid">Paid</option>
-                                <option value="refunded">Refunded</option>
-                              </select>
+                              <div className="space-y-1">
+                                <select
+                                  value={ord.paymentStatus}
+                                  onChange={(e) =>
+                                    handleUpdateOrderStatus(
+                                      ord.id || '',
+                                      ord.orderStatus,
+                                      e.target.value as PaymentStatus
+                                    )
+                                  }
+                                  className={`text-xs py-1 px-2 rounded-md font-semibold cursor-pointer border block w-full ${
+                                    ord.paymentStatus === 'paid'
+                                      ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                                      : ord.paymentStatus === 'pending_verification'
+                                      ? 'bg-amber-50 text-amber-900 border-amber-300'
+                                      : 'bg-[#F8FAFC] text-slate-700 border-slate-200'
+                                  }`}
+                                >
+                                  <option value="pending">Pending</option>
+                                  <option value="paid">✓ Paid &amp; Settled</option>
+                                  <option value="pending_verification">⏳ Verify MoMo</option>
+                                  <option value="cod_confirmed">COD Confirmed</option>
+                                  <option value="refunded">Refunded</option>
+                                  <option value="failed">Failed</option>
+                                </select>
+
+                                <div className="text-[10px] text-slate-500 font-medium">
+                                  <span className="block text-slate-700 font-semibold truncate">
+                                    {ord.paymentGateway || ord.paymentMethod}
+                                  </span>
+                                  {ord.transactionReference && (
+                                    <span className="font-mono text-slate-800 bg-amber-50 px-1 py-0.5 rounded border border-amber-200 block truncate font-bold" title={ord.transactionReference}>
+                                      Ref: {ord.transactionReference}
+                                    </span>
+                                  )}
+                                </div>
+
+                                {ord.paymentStatus === 'pending_verification' && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleUpdateOrderStatus(ord.id || '', 'confirmed', 'paid')}
+                                    className="w-full mt-1.5 px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold rounded flex items-center justify-center gap-1 cursor-pointer transition-colors shadow-2xs"
+                                    title="Confirm direct phone/till funds receipt and mark as paid"
+                                  >
+                                    <Check className="w-3 h-3" />
+                                    <span>Verify &amp; Mark Paid</span>
+                                  </button>
+                                )}
+                              </div>
                             </td>
                           </tr>
                         ))
@@ -1190,6 +1280,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </table>
                 </div>
               </div>
+            )}
+
+            {/* PICKUP POINTS MANAGEMENT TAB */}
+            {activeTab === 'pickup_points' && (
+              <PickupLocationsManager />
             )}
 
             {/* HOME PAGE CMS TAB (HERO, SPORTS DISCIPLINES, VALUE PILLARS & SUPPORT) */}
@@ -1625,6 +1720,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </form>
                 )}
               </div>
+            )}
+
+            {/* PAYMENTS & SETTLEMENT CONFIGURATION TAB */}
+            {activeTab === 'payments' && (
+              <PaymentSettingsManager />
             )}
           </div>
         </div>

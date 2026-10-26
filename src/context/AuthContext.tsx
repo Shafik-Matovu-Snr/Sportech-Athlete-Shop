@@ -3,6 +3,8 @@ import {
   User,
   onAuthStateChanged,
   signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   signOut as fbSignOut,
@@ -18,7 +20,7 @@ interface AuthContextType {
   userProfile: UserProfile | null;
   isAdmin: boolean;
   loading: boolean;
-  signInWithGoogle: () => Promise<void>;
+  signInWithGoogle: (preferRedirect?: boolean) => Promise<void>;
   signInWithEmail: (email: string, pass: string) => Promise<void>;
   registerWithEmail: (email: string, pass: string, fullName: string) => Promise<void>;
   resetPassword: (email: string) => Promise<void>;
@@ -42,6 +44,50 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     testConnection();
+
+    // Check for redirect result from Google sign-in
+    getRedirectResult(auth)
+      .then(async (result) => {
+        if (result?.user) {
+          const gPhoto =
+            result.user.photoURL ||
+            result.user.providerData?.find((p) => Boolean(p.photoURL))?.photoURL ||
+            '';
+          const gName =
+            result.user.displayName ||
+            result.user.providerData?.find((p) => Boolean(p.displayName))?.displayName ||
+            (result.user.email ? result.user.email.split('@')[0] : 'Athlete');
+
+          setUser(result.user);
+          try {
+            const userDocRef = doc(db, 'users', result.user.uid);
+            await setDoc(
+              userDocRef,
+              {
+                uid: result.user.uid,
+                email: result.user.email || '',
+                fullName: gName,
+                photoURL: gPhoto,
+                updatedAt: new Date().toISOString(),
+              },
+              { merge: true }
+            );
+          } catch {
+            // safe fallback
+          }
+
+          setUserProfile((prev) => ({
+            uid: result.user.uid,
+            email: result.user.email || '',
+            fullName: gName,
+            photoURL: gPhoto,
+            ...prev,
+          }));
+        }
+      })
+      .catch((err) => {
+        console.warn('Google redirect result notice:', err?.message || err);
+      });
 
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       setUser(currentUser);
@@ -107,7 +153,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return () => unsubscribe();
   }, []);
 
-  const signInWithGoogle = async () => {
+  const signInWithGoogle = async (preferRedirect = false) => {
+    if (preferRedirect) {
+      try {
+        await signInWithRedirect(auth, googleProvider);
+        return;
+      } catch (redirectErr) {
+        console.warn('Google redirect sign-in unavailable:', redirectErr);
+        throw redirectErr;
+      }
+    }
+
     try {
       const result = await signInWithPopup(auth, googleProvider);
       if (result.user) {
@@ -147,8 +203,25 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }));
       }
     } catch (err: unknown) {
-      console.error('Google sign-in error:', err);
-      throw err;
+      const fbErr = err as { code?: string; message?: string };
+      if (fbErr?.code === 'auth/popup-blocked' || fbErr?.message?.includes('popup-blocked')) {
+        console.warn('Google sign-in popup was blocked by browser. Attempting redirect fallback...');
+        try {
+          await signInWithRedirect(auth, googleProvider);
+          return;
+        } catch (redirectErr) {
+          console.warn('Redirect sign-in also restricted in current container:', redirectErr);
+          const customErr = new Error('Google Sign-In popup was blocked by your browser. Please use email sign-in or enable popups.');
+          (customErr as any).code = 'auth/popup-blocked';
+          throw customErr;
+        }
+      } else if (fbErr?.code === 'auth/popup-closed-by-user' || fbErr?.code === 'auth/cancelled-popup-request') {
+        console.warn('Google sign-in cancelled by user.');
+        throw err;
+      } else {
+        console.warn('Google sign-in notice:', err);
+        throw err;
+      }
     }
   };
 
@@ -156,7 +229,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       await signInWithEmailAndPassword(auth, email, pass);
     } catch (err: unknown) {
-      console.error('Email sign-in error:', err);
+      console.warn('Email sign-in notice:', err);
       throw err;
     }
   };
@@ -179,7 +252,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
       setUserProfile(newProfile);
     } catch (err: unknown) {
-      console.error('Registration error:', err);
+      console.warn('Registration notice:', err);
       throw err;
     }
   };
@@ -188,7 +261,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       await sendPasswordResetEmail(auth, email);
     } catch (err: unknown) {
-      console.error('Reset password error:', err);
+      console.warn('Reset password notice:', err);
       throw err;
     }
   };
@@ -198,7 +271,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       await fbSignOut(auth);
       setDemoAdminMode(false);
     } catch (err: unknown) {
-      console.error('Logout error:', err);
+      console.warn('Logout notice:', err);
       throw err;
     }
   };
