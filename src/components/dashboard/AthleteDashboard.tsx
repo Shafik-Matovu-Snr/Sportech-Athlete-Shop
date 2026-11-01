@@ -61,7 +61,7 @@ export const AthleteDashboard: React.FC<AthleteDashboardProps> = ({
   ];
 
   return (
-    <div className="p-4 sm:p-8 space-y-8 max-w-[1600px] mx-auto">
+    <div className="p-4 sm:p-6 lg:p-8 xl:p-10 space-y-8 max-w-[1600px] mx-auto font-gavency">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* ======================================================== */}
         {/* LEFT / CENTER COLUMN (Matches Left Side of Screenshot)   */}
@@ -74,10 +74,10 @@ export const AthleteDashboard: React.FC<AthleteDashboardProps> = ({
 
             <div className="relative z-10 grid grid-cols-1 sm:grid-cols-12 gap-6 items-center">
               <div className="sm:col-span-8 space-y-2.5">
-                <h1 className="font-sans text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-white leading-tight">
+                <h1 className="font-galgo text-xl sm:text-2xl md:text-3xl font-black tracking-tight uppercase text-white leading-tight">
                   Hi, {athleteName}!
                 </h1>
-                <p className="text-blue-100 text-xs sm:text-sm font-medium leading-relaxed max-w-md">
+                <p className="font-gavency text-blue-100 text-xs sm:text-sm lg:text-base font-medium leading-relaxed max-w-md">
                   Welcome back! Let's gear up for high performance today. Pro matchday equipment, conditioning kits, and travel gear await.
                 </p>
 
@@ -115,7 +115,7 @@ export const AthleteDashboard: React.FC<AthleteDashboardProps> = ({
           {/* Section 1: "Featured Equipment" (Matching "My Courses" in screenshot) */}
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="font-sans text-lg font-bold text-[#111111]">
+              <h2 className="font-casta text-base sm:text-lg md:text-xl font-bold text-[#111111]">
                 Featured Equipment
               </h2>
               <button
@@ -151,13 +151,13 @@ export const AthleteDashboard: React.FC<AthleteDashboardProps> = ({
                       <ShoppingBag className="w-8 h-8 text-slate-400" />
                     )}
                     <div className="absolute top-2 left-2 bg-white/95 px-2 py-0.5 rounded text-[10px] font-bold text-slate-700 uppercase tracking-wider shadow-2xs">
-                      {prod.sportName.split('/')[0]}
+                      {(prod.sportName || prod.sport || 'Gear').split('/')[0]}
                     </div>
                   </div>
 
                   {/* Title & Level Info */}
                   <div className="space-y-1">
-                    <h3 className="font-bold text-[#111111] text-sm group-hover:text-[#245BFF] transition-colors line-clamp-1">
+                    <h3 className="font-casta font-bold text-[#111111] text-sm sm:text-base group-hover:text-[#245BFF] transition-colors line-clamp-1">
                       {prod.name}
                     </h3>
                     <p className="text-[11px] text-slate-500 font-medium">
@@ -209,7 +209,7 @@ export const AthleteDashboard: React.FC<AthleteDashboardProps> = ({
 
           {/* Section 2: "Relevant Equipment & Resources" (Matching "Relevant Resources" in screenshot) */}
           <div className="space-y-4">
-            <h2 className="font-sans text-lg font-bold text-[#111111]">
+            <h2 className="font-casta text-base sm:text-lg md:text-xl font-bold text-[#111111]">
               Relevant Resources &amp; Gear
             </h2>
 
@@ -274,10 +274,10 @@ export const AthleteDashboard: React.FC<AthleteDashboardProps> = ({
           {/* Widget 1: Weekly Progress / Dispatch Schedule (Matching "Weekly Progress" in screenshot) */}
           <div className="bg-white rounded-2xl border border-slate-200/90 p-5 space-y-4 shadow-2xs">
             <div className="flex items-center justify-between">
-              <h3 className="font-bold text-sm text-[#111111]">
+              <h3 className="font-casta font-bold text-base text-[#111111]">
                 Weekly Dispatch
               </h3>
-              <span className="text-[11px] font-semibold text-[#16803C]">Kampala Active</span>
+              <span className="font-soria text-[11px] font-bold text-[#16803C] uppercase tracking-wider">Kampala Active</span>
             </div>
 
             {/* Days Calendar Strip */}
@@ -292,7 +292,7 @@ export const AthleteDashboard: React.FC<AthleteDashboardProps> = ({
                   }`}
                 >
                   <span className="text-[10px] font-semibold uppercase">{d.label}</span>
-                  <span className="text-xs font-black tabular-nums mt-0.5">{d.date}</span>
+                  <span className="font-galgo text-sm font-black tabular-nums mt-0.5">{d.date}</span>
                   {d.isToday && (
                     <span className="w-1 h-1 rounded-full bg-white mt-1" />
                   )}
@@ -317,7 +317,7 @@ export const AthleteDashboard: React.FC<AthleteDashboardProps> = ({
           {/* Widget 2: Recent Equipment Tasks & Orders (Matching "Recent Tasks" in screenshot) */}
           <div className="bg-white rounded-2xl border border-slate-200/90 p-5 space-y-3.5 shadow-2xs">
             <div className="flex items-center justify-between">
-              <h3 className="font-bold text-sm text-[#111111]">
+              <h3 className="font-casta font-bold text-base text-[#111111]">
                 Recent Tasks &amp; Dispatches
               </h3>
               <button
@@ -390,7 +390,7 @@ export const AthleteDashboard: React.FC<AthleteDashboardProps> = ({
 
           {/* Widget 3: Discipline Activity Breakdown (Matching "Activity" in screenshot) */}
           <div className="bg-white rounded-2xl border border-slate-200/90 p-5 space-y-3.5 shadow-2xs">
-            <h3 className="font-bold text-sm text-[#111111]">
+            <h3 className="font-casta font-bold text-base text-[#111111]">
               Discipline Activity &amp; Demand
             </h3>
 

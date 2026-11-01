@@ -17,9 +17,8 @@ import { useAuth } from '../../context/AuthContext';
 import { SportCategory } from '../../types';
 import { SPORTS_LIST } from '../../data/initialProducts';
 import { BrandLogo } from './BrandLogo';
-import { UserAvatar } from './UserAvatar';
 import { SportIcon, getSportDisplayName } from '../common/SportIcon';
-import { Home, Info, Phone, HelpCircle } from 'lucide-react';
+import { Home } from 'lucide-react';
 
 export type ActiveScreen =
   | 'home'
@@ -81,7 +80,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
       )}
 
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-50 w-64 bg-[#FFFFFF] border-r border-slate-200/90 flex flex-col justify-between transition-transform duration-200 lg:translate-x-0 ${
+        className={`fixed top-0 bottom-0 left-0 z-50 w-64 bg-[#FFFFFF] border-r border-slate-200/90 flex flex-col justify-between transition-transform duration-200 lg:translate-x-0 font-gavency ${
           isMobileOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'
         }`}
       >
@@ -282,97 +281,42 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
               </span>
             </button>
 
-            {/* 5. Customer Orders (Admin Order Management) */}
-            <button
-              type="button"
-              onClick={() => {
-                if (onOpenAdminOrders) {
-                  onOpenAdminOrders();
-                } else {
-                  onOpenAdmin();
-                }
-                if (onCloseMobile) onCloseMobile();
-              }}
-              className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:text-slate-900 hover:bg-[#F8FAFC] transition-all cursor-pointer group"
-              title="View all incoming customer orders, verify MoMo payments, and update dispatch"
-            >
-              <div className="flex items-center gap-3">
-                <ShieldCheck className="w-4 h-4 text-amber-500 group-hover:text-amber-600 transition-colors" />
-                <span>Customer Orders</span>
-              </div>
-              <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
-                Admin
-              </span>
-            </button>
+            {/* 5. Customer Orders (Admin Order Management - Strictly only after admin signs in) */}
+            {isAdmin && Boolean(user) && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (onOpenAdminOrders) {
+                    onOpenAdminOrders();
+                  } else {
+                    onOpenAdmin();
+                  }
+                  if (onCloseMobile) onCloseMobile();
+                }}
+                className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:text-slate-900 hover:bg-[#F8FAFC] transition-all cursor-pointer group"
+                title="View all incoming customer orders, verify MoMo payments, and update dispatch"
+              >
+                <div className="flex items-center gap-3">
+                  <ShieldCheck className="w-4 h-4 text-amber-500 group-hover:text-amber-600 transition-colors" />
+                  <span>Customer Orders</span>
+                </div>
+                <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+                  Admin
+                </span>
+              </button>
+            )}
 
-            {/* Separator */}
-            <div className="pt-2 pb-1">
-              <div className="h-px bg-slate-100" />
-              <div className="px-3 pt-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                Information &amp; Help
-              </div>
-            </div>
-
-            {/* About Us */}
-            <button
-              onClick={() => handleNavigateScreen('about')}
-              className={`w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                activeScreen === 'about'
-                  ? 'bg-[#EEF3FF] text-[#245BFF] font-bold'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-[#F8FAFC]'
-              }`}
-            >
-              <Info className={`w-4 h-4 ${activeScreen === 'about' ? 'text-[#245BFF]' : 'text-slate-400'}`} />
-              <span>About Us</span>
-            </button>
-
-            {/* Contact Us */}
-            <button
-              onClick={() => handleNavigateScreen('contact')}
-              className={`w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                activeScreen === 'contact'
-                  ? 'bg-[#EEF3FF] text-[#245BFF] font-bold'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-[#F8FAFC]'
-              }`}
-            >
-              <Phone className={`w-4 h-4 ${activeScreen === 'contact' ? 'text-[#245BFF]' : 'text-slate-400'}`} />
-              <span>Contact Us</span>
-            </button>
-
-            {/* Help Hub */}
-            <button
-              onClick={() => handleNavigateScreen('help')}
-              className={`w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                activeScreen === 'help'
-                  ? 'bg-[#EEF3FF] text-[#245BFF] font-bold'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-[#F8FAFC]'
-              }`}
-            >
-              <HelpCircle className={`w-4 h-4 ${activeScreen === 'help' ? 'text-[#245BFF]' : 'text-slate-400'}`} />
-              <span>Help Center</span>
-            </button>
           </nav>
         </div>
 
-        {/* Bottom Section: Dynamic User Profile & Controls */}
+        {/* Bottom Section: Profile & Authentication Controls */}
         <div className="p-3 border-t border-slate-100 space-y-1.5 bg-white">
-          {/* Athlete Profile Card */}
-          <div
-            onClick={() => {
-              onOpenAccount();
-              if (onCloseMobile) onCloseMobile();
-            }}
-            className="p-2 rounded-xl bg-white border border-slate-200/80 hover:border-[#245BFF] transition-colors cursor-pointer shadow-2xs"
-          >
-            <UserAvatar size="sm" showName={true} />
-          </div>
-
           <button
             onClick={() => {
               onOpenAccount();
               if (onCloseMobile) onCloseMobile();
             }}
-            className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-white transition-colors cursor-pointer"
+            className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-[#F8FAFC] transition-colors cursor-pointer"
           >
             <Settings className="w-3.5 h-3.5 text-slate-400" />
             <span>Profile &amp; Settings</span>
@@ -401,7 +345,6 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
               <span>Sign In</span>
             </button>
           )}
-
         </div>
       </aside>
     </>

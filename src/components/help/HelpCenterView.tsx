@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   ShoppingBag,
   CreditCard,
@@ -46,7 +46,18 @@ export const HelpCenterView: React.FC<HelpCenterViewProps> = ({
   onNavigateToContact,
 }) => {
   const [activeTab, setActiveTab] = useState<HelpTab>(initialTab);
-  const contactContent = siteContentService.getSiteContent().contact;
+  const [contactContent, setContactContent] = useState(() => siteContentService.getSiteContent().contact);
+
+  useEffect(() => {
+    const handleUpdate = () => {
+      setContactContent(siteContentService.getSiteContent().contact);
+    };
+    window.addEventListener('sportech_site_content_updated', handleUpdate);
+    siteContentService.syncFromFirestore().then((c) => {
+      if (c && c.contact) setContactContent(c.contact);
+    }).catch(() => {});
+    return () => window.removeEventListener('sportech_site_content_updated', handleUpdate);
+  }, []);
 
   // Order Tracking state
   const [trackQuery, setTrackQuery] = useState('');
@@ -261,9 +272,9 @@ export const HelpCenterView: React.FC<HelpCenterViewProps> = ({
                     3
                   </span>
                   <div className="space-y-0.5">
-                    <h3 className="text-xs font-bold text-slate-900">Choose Delivery or Lugogo Pick-up</h3>
+                    <h3 className="text-xs font-bold text-slate-900">Choose Doorstep Delivery or Station Pick-up</h3>
                     <p className="text-xs text-slate-600">
-                      Enter your address in Kampala for rapid door delivery (2–4 hours) or select free Showroom Pick-up at Plot 12 Hannington Road.
+                      Enter your delivery address for rapid courier dispatch or select free Showroom Pick-up at {contactContent.physicalAddress || 'our authorized station'}.
                     </p>
                   </div>
                 </div>
@@ -668,7 +679,7 @@ export const HelpCenterView: React.FC<HelpCenterViewProps> = ({
                 </div>
 
                 <h3 className="text-xl sm:text-2xl font-black text-white">
-                  Chat Instantly on +256 700 888 999
+                  Chat Instantly on {contactContent.whatsappDisplay || contactContent.phone || 'WhatsApp Desk'}
                 </h3>
 
                 <p className="text-xs text-slate-300 max-w-lg leading-relaxed">

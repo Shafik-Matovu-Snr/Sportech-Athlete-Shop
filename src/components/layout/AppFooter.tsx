@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   ShieldCheck,
   Truck,
@@ -36,7 +36,15 @@ export const AppFooter: React.FC<AppFooterProps> = ({
   onOpenAdmin,
 }) => {
   const { user, isAdmin } = useAuth();
-  const content = siteContentService.getSiteContent();
+  const [content, setContent] = useState(() => siteContentService.getSiteContent());
+
+  useEffect(() => {
+    const handleUpdate = () => {
+      setContent(siteContentService.getSiteContent());
+    };
+    window.addEventListener('sportech_site_content_updated', handleUpdate);
+    return () => window.removeEventListener('sportech_site_content_updated', handleUpdate);
+  }, []);
   const topSports = SPORTS_LIST.slice(0, 8);
 
   const handleSportClick = (sportId: string) => {
@@ -70,7 +78,7 @@ export const AppFooter: React.FC<AppFooterProps> = ({
             <div>
               <h4 className="text-sm font-bold text-white">Same-Day Kampala Fulfillment</h4>
               <p className="text-xs text-blue-100 mt-0.5">
-                Dispatched from Plot 12 Hannington Rd, Lugogo. 2–4 hours in Kampala.
+                Dispatched from {content.contact.physicalAddress || content.about.facilityLocation || 'Our Kampala Dispatch Center'}.
               </p>
             </div>
           </div>
@@ -344,7 +352,7 @@ export const AppFooter: React.FC<AppFooterProps> = ({
             <span className="text-white font-medium">© {new Date().getFullYear()} Sportech Athlete Shop Uganda.</span>
             <span>All rights reserved.</span>
             <span className="hidden sm:inline text-blue-400">·</span>
-            <span className="text-blue-100">Lugogo Sports Precinct, Kampala</span>
+            <span className="text-blue-100">{content.contact.city ? `${content.contact.city}, ${content.contact.country}` : 'Uganda Hub'}</span>
           </div>
 
           <div className="flex items-center gap-4">

@@ -35,15 +35,23 @@ export const OrderScheduleView: React.FC<OrderScheduleViewProps> = ({
     loadOrders();
   }, [user, isAdmin]);
 
+  const getTime = (val: any) => {
+    if (!val) return 0;
+    if (typeof val === 'number') return val;
+    if (val && typeof val.seconds === 'number') return val.seconds * 1000;
+    const t = new Date(val).getTime();
+    return isNaN(t) ? 0 : t;
+  };
+
   const loadOrders = async () => {
     setLoading(true);
     try {
       if (isAdmin) {
         const ords = await fetchAllOrders();
-        setOrders(ords.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()));
+        setOrders(ords.sort((a, b) => getTime(b.createdAt) - getTime(a.createdAt)));
       } else if (user) {
         const ords = await fetchCustomerOrders(user.uid);
-        setOrders(ords.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()));
+        setOrders(ords.sort((a, b) => getTime(b.createdAt) - getTime(a.createdAt)));
       } else {
         // Safe guest handling: never query /orders without authentication
         setOrders([]);
@@ -81,11 +89,11 @@ export const OrderScheduleView: React.FC<OrderScheduleViewProps> = ({
   ];
 
   return (
-    <div className="p-4 sm:p-8 space-y-8 max-w-[1600px] mx-auto">
+    <div className="p-4 sm:p-6 lg:p-8 xl:p-10 space-y-8 max-w-[1600px] mx-auto font-gavency">
       {/* Screen Title */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
         <div>
-          <h1 className="font-sans text-2xl sm:text-3xl font-black text-[#111111] tracking-tight">
+          <h1 className="font-galgo text-xl sm:text-2xl md:text-3xl lg:text-4xl font-black uppercase text-[#111111] tracking-tight">
             Schedule &amp; Delivery Logistics
           </h1>
           <p className="text-xs text-slate-500 mt-1 font-medium">
@@ -119,7 +127,7 @@ export const OrderScheduleView: React.FC<OrderScheduleViewProps> = ({
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Truck className="w-5 h-5 text-[#245BFF]" />
-                <h2 className="font-bold text-base text-[#111111]">Daily Dispatch Batches</h2>
+                <h2 className="font-casta text-base sm:text-lg md:text-xl font-bold text-[#111111]">Daily Dispatch Batches</h2>
               </div>
               <span className="text-[11px] font-bold text-[#16803C] bg-green-50 px-2 py-0.5 rounded-full border border-green-200">
                 Hub Active
@@ -133,7 +141,7 @@ export const OrderScheduleView: React.FC<OrderScheduleViewProps> = ({
                   className="p-4 rounded-xl bg-[#F8FAFC] border border-slate-200/80 hover:border-[#245BFF] transition-all space-y-2"
                 >
                   <div className="flex items-center justify-between">
-                    <h3 className="font-bold text-xs text-[#111111] flex items-center gap-1.5">
+                    <h3 className="font-casta text-sm font-bold text-[#111111] flex items-center gap-1.5">
                       <MapPin className="w-3.5 h-3.5 text-[#245BFF]" />
                       <span>{item.route}</span>
                     </h3>
@@ -168,7 +176,7 @@ export const OrderScheduleView: React.FC<OrderScheduleViewProps> = ({
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Package className="w-5 h-5 text-[#245BFF]" />
-                <h2 className="font-bold text-base text-[#111111]">
+                <h2 className="font-casta text-base sm:text-lg md:text-xl font-bold text-[#111111]">
                   {isAdmin ? 'Storewide Fulfillments' : 'Your Placed Orders'}
                 </h2>
               </div>

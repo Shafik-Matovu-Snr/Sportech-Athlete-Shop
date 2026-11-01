@@ -109,14 +109,14 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({ product,
                   </div>
                 )}
 
-                <div className="absolute top-4 left-4 bg-white/95 border border-slate-200 text-slate-700 text-xs font-semibold px-2.5 py-1 rounded shadow-2xs">
+                <div className="absolute top-4 left-4 bg-white/95 border border-slate-200 text-slate-800 text-xs font-bold px-3 py-1 rounded shadow-2xs font-soria uppercase tracking-wider">
                   {product.sportName} · {product.segmentName}
                 </div>
               </div>
 
               {/* Multi-Image Gallery Thumbnails Strip */}
               {allImages.length > 1 && (
-                <div className="p-3 bg-slate-900/5 border-t border-slate-200 flex items-center gap-2 overflow-x-auto no-scrollbar">
+                <div className="p-3 bg-slate-900/5 border-t border-slate-200 flex items-center gap-2 overflow-x-auto no-scrollbar font-gavency">
                   {allImages.map((img, idx) => (
                     <button
                       key={idx}
@@ -135,7 +135,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({ product,
                       />
                     </button>
                   ))}
-                  <span className="text-[10px] text-slate-400 font-medium pl-1">
+                  <span className="text-[10px] text-slate-400 font-medium pl-1 font-gavency">
                     {allImages.length} angles
                   </span>
                 </div>
@@ -143,34 +143,34 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({ product,
             </div>
 
             {/* Product Details & Purchase Module */}
-            <div className="p-6 md:p-8 flex flex-col justify-between">
+            <div className="p-6 md:p-8 flex flex-col justify-between font-gavency">
               <div>
                 {/* Metadata: Unboxed Text */}
-                <div className="flex items-center gap-2 text-xs text-slate-500 font-medium mb-2">
+                <div className="flex items-center gap-2 text-xs text-slate-500 font-medium mb-2 font-gavency">
                   <span>{product.brand}</span>
                   <span aria-hidden="true" className="text-slate-300">·</span>
                   <span className="font-mono text-slate-400 tabular-nums">SKU: {product.sku}</span>
                 </div>
 
-                <h2 className="font-sans text-xl sm:text-2xl font-black text-[#111111] leading-tight mb-3">
+                <h2 className="font-casta text-lg sm:text-xl md:text-2xl font-bold text-[#111111] leading-snug mb-2">
                   {product.name}
                 </h2>
 
                 <div className="flex items-baseline gap-3 mb-4">
-                  <span className="text-2xl font-black text-[#245BFF] tabular-nums">
+                  <span className="font-galgo text-xl sm:text-2xl font-black text-[#245BFF] tabular-nums tracking-wide">
                     {formatUGX(product.price)}
                   </span>
-                  <span className="text-xs text-slate-400">Includes VAT &amp; Customs</span>
+                  <span className="text-xs text-slate-400 font-gavency">Includes VAT &amp; Customs</span>
                 </div>
 
-                <p className="text-xs text-slate-600 leading-relaxed mb-5">
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed mb-5 font-gavency">
                   {product.description}
                 </p>
 
                 {/* Technical Specifications */}
                 {product.specs && product.specs.length > 0 && (
-                  <div className="mb-5 space-y-1.5">
-                    <span className="text-xs font-bold text-slate-700 uppercase tracking-wider block">
+                  <div className="mb-5 space-y-1.5 font-gavency">
+                    <span className="text-xs font-bold text-slate-700 uppercase tracking-wider block font-soria">
                       Performance Specifications
                     </span>
                     <ul className="text-xs text-slate-600 space-y-1">
@@ -186,9 +186,9 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({ product,
 
                 {/* Sizes Selector if available */}
                 {availableSizes.length > 0 && (
-                  <div className="mb-5 space-y-2">
+                  <div className="mb-5 space-y-2 font-gavency">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-bold text-slate-700 uppercase tracking-wider">
+                      <span className="font-bold text-slate-700 uppercase tracking-wider font-soria">
                         Select Fit / Size
                       </span>
                       {selectedSize && (
@@ -215,7 +215,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({ product,
               </div>
 
               {/* Purchase Actions */}
-              <div className="space-y-4 pt-4 border-t border-slate-100">
+              <div className="space-y-4 pt-4 border-t border-slate-100 font-gavency">
                 <div className="flex items-center gap-3">
                   {/* Quantity Stepper */}
                   <div className="flex items-center border border-slate-200 rounded-lg bg-[#F8FAFC]">
@@ -226,7 +226,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({ product,
                     >
                       <Minus className="w-4 h-4" />
                     </button>
-                    <span className="px-3 text-xs font-bold text-[#111111] tabular-nums">
+                    <span className="px-3 text-xs font-bold text-[#111111] tabular-nums font-galgo text-base">
                       {quantity}
                     </span>
                     <button
@@ -242,7 +242,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({ product,
                   <button
                     onClick={handleAddToCart}
                     disabled={isOutOfStock || added}
-                    className={`flex-1 py-2.5 px-4 rounded-lg font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer transition-all ${
+                    className={`flex-1 py-3 px-4 rounded-lg font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer transition-all font-gavency ${
                       isOutOfStock
                         ? 'bg-slate-200 text-slate-400 cursor-not-allowed'
                         : added
@@ -267,7 +267,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({ product,
                 </div>
 
                 {/* Stock & Delivery Reassurance */}
-                <div className="flex items-center justify-between text-[11px] text-slate-500 pt-1">
+                <div className="flex items-center justify-between text-[11px] text-slate-500 pt-1 font-soria">
                   <div className="flex items-center gap-1.5">
                     <Truck className="w-3.5 h-3.5 text-[#245BFF]" />
                     <span>Kampala 24h Express Dispatch</span>

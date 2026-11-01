@@ -334,8 +334,16 @@ export async function fetchCustomerOrders(customerId: string): Promise<Order[]> 
     console.warn('Customer orders fetch notice:', error);
   }
 
+  const parseTime = (val: any) => {
+    if (!val) return 0;
+    if (typeof val === 'number') return val;
+    if (val && typeof val.seconds === 'number') return val.seconds * 1000;
+    const t = new Date(val).getTime();
+    return isNaN(t) ? 0 : t;
+  };
+
   return Array.from(orderMap.values()).sort(
-    (a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()
+    (a, b) => parseTime(b.createdAt) - parseTime(a.createdAt)
   );
 }
 
@@ -364,8 +372,16 @@ export async function fetchAllOrders(): Promise<Order[]> {
     console.warn('All orders fetch notice:', error);
   }
 
+  const parseTime = (val: any) => {
+    if (!val) return 0;
+    if (typeof val === 'number') return val;
+    if (val && typeof val.seconds === 'number') return val.seconds * 1000;
+    const t = new Date(val).getTime();
+    return isNaN(t) ? 0 : t;
+  };
+
   return Array.from(orderMap.values()).sort(
-    (a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()
+    (a, b) => parseTime(b.createdAt) - parseTime(a.createdAt)
   );
 }
 

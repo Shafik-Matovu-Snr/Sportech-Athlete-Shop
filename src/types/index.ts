@@ -78,15 +78,12 @@ export interface CartItem {
 export type OrderStatus = 'pending' | 'confirmed' | 'processing' | 'dispatched' | 'delivered' | 'cancelled';
 export type PaymentStatus = 'pending' | 'paid' | 'failed' | 'cod_confirmed' | 'pending_verification' | 'refunded';
 export type PaymentMethod =
-  | 'cod'
-  | 'mobile_money'
-  | 'flutterwave'
   | 'pesapal'
+  | 'merchant_code'
   | 'mtn_momo_direct'
   | 'airtel_direct'
-  | 'mobile_money_mtn'
-  | 'mobile_money_airtel'
-  | 'card_test';
+  | 'momo_push_prompt'
+  | 'cod';
 
 export interface OrderItemSnapshot {
   productId: string;
@@ -143,19 +140,19 @@ export interface Order {
   paymentGateway?: string;
   settlementStatus?: 'unsettled' | 'settled_to_bank' | 'pending_verification';
   paymentDetails?: string;
+  pesapalOrderTrackingId?: string;
+  confirmationCode?: string;
+  paymentAccount?: string;
+  paymentMethodDetail?: string;
   createdAt: string;
   updatedAt: string;
 }
 
-export interface FlutterwaveConfig {
-  enabled: boolean;
-  publicKey: string;
-  isLive: boolean;
-}
-
 export interface PesapalConfig {
   enabled: boolean;
-  consumerKey: string;
+  environment: 'sandbox' | 'production';
+  ipnId?: string;
+  ipnUrl?: string;
   isLive: boolean;
 }
 
@@ -169,10 +166,9 @@ export interface DirectMoMoConfig {
 }
 
 export interface PaymentConfig {
-  flutterwave: FlutterwaveConfig;
-  pesapal: PesapalConfig;
   directMoMo: DirectMoMoConfig;
-  codEnabled: boolean;
+  pesapal: PesapalConfig;
+  codEnabled?: boolean;
 }
 
 export interface UserProfile {

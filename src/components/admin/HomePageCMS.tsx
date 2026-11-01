@@ -16,6 +16,7 @@ import {
   Sliders,
 } from 'lucide-react';
 import { HomePageContent, DisciplineItem } from '../../services/siteContent';
+import { AdvertsAndBannerCMS } from './AdvertsAndBannerCMS';
 
 interface HomePageCMSProps {
   content: HomePageContent;
@@ -34,8 +35,8 @@ export const HomePageCMS: React.FC<HomePageCMSProps> = ({
 }) => {
   const [form, setForm] = useState<HomePageContent>(content);
   const [activeSection, setActiveSection] = useState<
-    'disciplines' | 'hero' | 'pillars' | 'curated' | 'support'
-  >('disciplines');
+    'adverts' | 'disciplines' | 'hero' | 'pillars' | 'curated' | 'support'
+  >('adverts');
 
   // Discipline addition form
   const [newDisciplineId, setNewDisciplineId] = useState('');
@@ -178,6 +179,19 @@ export const HomePageCMS: React.FC<HomePageCMSProps> = ({
       <div className="flex overflow-x-auto no-scrollbar gap-2 border-b border-slate-200 pb-2 text-xs font-bold">
         <button
           type="button"
+          onClick={() => setActiveSection('adverts')}
+          className={`px-4 py-2 rounded-xl transition-all cursor-pointer flex items-center gap-2 whitespace-nowrap ${
+            activeSection === 'adverts'
+              ? 'bg-[#EEF3FF] text-[#245BFF] border border-blue-200 shadow-2xs font-bold'
+              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+          }`}
+        >
+          <Sparkles className="w-4 h-4 text-[#245BFF]" />
+          <span>Top Ribbon &amp; Advert Flyers ({form.heroAdverts?.slides?.length || 0})</span>
+        </button>
+
+        <button
+          type="button"
           onClick={() => setActiveSection('disciplines')}
           className={`px-4 py-2 rounded-xl transition-all cursor-pointer flex items-center gap-2 whitespace-nowrap ${
             activeSection === 'disciplines'
@@ -241,6 +255,15 @@ export const HomePageCMS: React.FC<HomePageCMSProps> = ({
           <span>Direct Athlete Support Banner</span>
         </button>
       </div>
+
+      {/* ======================================================== */}
+      {/* 0. TOP RIBBON & HERO ADVERTS CMS TAB                      */}
+      {/* ======================================================== */}
+      {activeSection === 'adverts' && (
+        <div className="space-y-6 animate-in fade-in duration-200">
+          <AdvertsAndBannerCMS content={form} onChange={(updated) => setForm(updated)} />
+        </div>
+      )}
 
       {/* ======================================================== */}
       {/* 1. SPORTS DISCIPLINES MANAGER TAB                        */}

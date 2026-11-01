@@ -1,31 +1,27 @@
 import { doc, getDoc, setDoc } from 'firebase/firestore';
-import { db } from './firebase';
+import { db, auth } from './firebase';
 import { PaymentConfig } from '../types';
 
 export const DEFAULT_PAYMENT_CONFIG: PaymentConfig = {
-  flutterwave: {
-    enabled: false, // Disabled until user creates their Flutterwave merchant account
-    publicKey: '',
-    isLive: false,
-  },
-  pesapal: {
-    enabled: false,
-    consumerKey: '',
-    isLive: false,
-  },
   directMoMo: {
     enabled: true,
-    mtnMerchantCode: '129841',
+    mtnMerchantCode: '848539912',
     mtnAccountName: 'SPORTECH ATHLETE SHOP',
-    airtelMerchantCode: '592819',
+    airtelMerchantCode: '7271163',
     airtelAccountName: 'SPORTECH ATHLETE SHOP',
     instructions:
       'Dial *165*3# for MTN MoMoPay or *185*9# for Airtel Pay. Enter the Merchant Code and exact amount. Once confirmed, enter your Telco Transaction ID below.',
   },
-  codEnabled: true,
+  pesapal: {
+    enabled: true,
+    environment: 'sandbox',
+    ipnId: '',
+    isLive: false,
+  },
+  codEnabled: false,
 };
 
-const STORAGE_KEY = 'sportech_athlete_payment_config_v1';
+const STORAGE_KEY = 'sportech_athlete_payment_config_v2';
 const FIRESTORE_DOC_ID = 'payment_config';
 
 class PaymentConfigService {
@@ -41,12 +37,18 @@ class PaymentConfigService {
       const stored = localStorage.getItem(STORAGE_KEY);
       if (stored) {
         const parsed = JSON.parse(stored);
+        const mergedMoMo = { ...DEFAULT_PAYMENT_CONFIG.directMoMo, ...(parsed.directMoMo || {}) };
+        if (mergedMoMo.mtnMerchantCode === '129841' || !mergedMoMo.mtnMerchantCode) {
+          mergedMoMo.mtnMerchantCode = '848539912';
+        }
+        if (mergedMoMo.airtelMerchantCode === '592819' || !mergedMoMo.airtelMerchantCode) {
+          mergedMoMo.airtelMerchantCode = '7271163';
+        }
         this.config = {
           ...DEFAULT_PAYMENT_CONFIG,
           ...parsed,
-          flutterwave: { ...DEFAULT_PAYMENT_CONFIG.flutterwave, ...(parsed.flutterwave || {}) },
           pesapal: { ...DEFAULT_PAYMENT_CONFIG.pesapal, ...(parsed.pesapal || {}) },
-          directMoMo: { ...DEFAULT_PAYMENT_CONFIG.directMoMo, ...(parsed.directMoMo || {}) },
+          directMoMo: mergedMoMo,
         };
       }
     } catch (err) {
@@ -59,6 +61,28 @@ class PaymentConfigService {
   }
 
   public async syncFromFirestore(): Promise<PaymentConfig> {
+    // 1. First sync from server backend
+    try {
+      const sRes = await fetch('/api/payment/config');
+      if (sRes.ok) {
+        const sData = await sRes.json();
+        if (sData) {
+          this.config = {
+            ...DEFAULT_PAYMENT_CONFIG,
+            ...this.config,
+            ...sData,
+            directMoMo: { ...DEFAULT_PAYMENT_CONFIG.directMoMo, ...(sData.directMoMo || {}) },
+            pesapal: { ...DEFAULT_PAYMENT_CONFIG.pesapal, ...(sData.pesapal || {}) },
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(this.config));
+          this.notifyListeners();
+        }
+      }
+    } catch {
+      // server sync fallback
+    }
+
+    // 2. Safely sync from Firestore
     try {
       const docRef = doc(db, 'site_content', FIRESTORE_DOC_ID);
       const snap = await getDoc(docRef);
@@ -66,8 +90,8 @@ class PaymentConfigService {
         const data = snap.data() as Partial<PaymentConfig>;
         this.config = {
           ...DEFAULT_PAYMENT_CONFIG,
+          ...this.config,
           ...data,
-          flutterwave: { ...DEFAULT_PAYMENT_CONFIG.flutterwave, ...(data.flutterwave || {}) },
           pesapal: { ...DEFAULT_PAYMENT_CONFIG.pesapal, ...(data.pesapal || {}) },
           directMoMo: { ...DEFAULT_PAYMENT_CONFIG.directMoMo, ...(data.directMoMo || {}) },
         };
@@ -76,7 +100,7 @@ class PaymentConfigService {
         this.notifyListeners();
       }
     } catch (err) {
-      console.warn('Could not sync payment config from Firestore:', err);
+      console.warn('Could not sync payment config from Firestore (using server/local values):', err);
     }
     return this.getPaymentConfig();
   }
@@ -86,12 +110,25 @@ class PaymentConfigService {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(this.config));
     this.notifyListeners();
 
+    // 1. Sync to server backend
     try {
-      const docRef = doc(db, 'site_content', FIRESTORE_DOC_ID);
-      await setDoc(docRef, this.config, { merge: true });
-    } catch (err) {
-      console.error('Failed to save payment config to Firestore:', err);
-      throw err;
+      await fetch('/api/payment/save-config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(this.config),
+      });
+    } catch (serverErr) {
+      console.warn('Could not sync payment config to local backend:', serverErr);
+    }
+
+    // 2. Safely sync to Firestore if user is authenticated as admin
+    if (auth.currentUser) {
+      try {
+        const docRef = doc(db, 'site_content', FIRESTORE_DOC_ID);
+        await setDoc(docRef, this.config, { merge: true });
+      } catch (dbErr) {
+        console.warn('Firestore payment config sync notice (persisted safely to server):', dbErr);
+      }
     }
   }
 

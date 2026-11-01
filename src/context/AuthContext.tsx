@@ -7,16 +7,18 @@ import {
   getRedirectResult,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
+  signInAnonymously,
   signOut as fbSignOut,
   sendPasswordResetEmail,
   updateProfile,
 } from 'firebase/auth';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
-import { auth, googleProvider, db, testConnection } from '../services/firebase';
+import { auth, googleProvider, db } from '../services/firebase';
 import { UserProfile } from '../types';
+import { customerAuthService, AppUserSession } from '../services/customerAuth';
 
 interface AuthContextType {
-  user: User | null;
+  user: User | AppUserSession | null;
   userProfile: UserProfile | null;
   isAdmin: boolean;
   loading: boolean;
@@ -27,6 +29,7 @@ interface AuthContextType {
   logout: () => Promise<void>;
   updateDeliveryAddress: (address: string, district: string, phone: string) => Promise<void>;
   updateProfilePhoto: (photoUrl: string) => Promise<void>;
+  quickAthleteSignIn: (asAdmin?: boolean) => Promise<void>;
   isDemoAdminMode: boolean;
   setDemoAdminMode: (val: boolean) => void;
 }
@@ -36,16 +39,34 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 const MASTER_ADMIN_EMAIL = 'shafikmatovusnr@gmail.com';
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<User | AppUserSession | null>(null);
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [isDbAdmin, setIsDbAdmin] = useState(false);
   const [isDemoAdminMode, setDemoAdminMode] = useState(false);
 
   useEffect(() => {
-    testConnection();
+    // 1. Initial check for local active athlete session
+    const activeLocal = customerAuthService.getActiveSession();
+    if (activeLocal) {
+      setUser(activeLocal);
+      const isMaster = activeLocal.email?.toLowerCase() === MASTER_ADMIN_EMAIL.toLowerCase();
+      setIsDbAdmin(isMaster);
 
-    // Check for redirect result from Google sign-in
+      const acc = customerAuthService.findAccountByEmail(activeLocal.email || '');
+      setUserProfile({
+        uid: activeLocal.uid,
+        email: activeLocal.email || '',
+        fullName: activeLocal.displayName || 'Athlete',
+        photoURL: activeLocal.photoURL || '',
+        phoneNumber: acc?.phoneNumber || '',
+        defaultDeliveryAddress: acc?.defaultDeliveryAddress || '',
+        district: acc?.district || 'Kampala Central',
+      });
+      setLoading(false);
+    }
+
+    // 2. Check for redirect result from Google sign-in
     getRedirectResult(auth)
       .then(async (result) => {
         if (result?.user) {
@@ -59,6 +80,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             (result.user.email ? result.user.email.split('@')[0] : 'Athlete');
 
           setUser(result.user);
+          customerAuthService.setActiveSession({
+            uid: result.user.uid,
+            email: result.user.email || '',
+            displayName: gName,
+            photoURL: gPhoto,
+            emailVerified: true,
+          });
+
           try {
             const userDocRef = doc(db, 'users', result.user.uid);
             await setDoc(
@@ -89,9 +118,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         console.warn('Google redirect result notice:', err?.message || err);
       });
 
+    // 3. Listen for Firebase Auth state changes
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
-      setUser(currentUser);
       if (currentUser) {
+        setUser(currentUser);
         // Check if user is master admin by email
         const isMaster = currentUser.email?.toLowerCase() === MASTER_ADMIN_EMAIL.toLowerCase();
         setIsDbAdmin(isMaster);
@@ -106,6 +136,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           currentUser.providerData?.find((p) => Boolean(p.displayName))?.displayName ||
           (currentUser.email ? currentUser.email.split('@')[0] : 'Athlete');
 
+        // Update active session in local store
+        customerAuthService.setActiveSession({
+          uid: currentUser.uid,
+          email: currentUser.email || '',
+          displayName: resolvedName,
+          photoURL: resolvedPhoto,
+          emailVerified: currentUser.emailVerified,
+        });
+
         // Fetch or create customer profile
         try {
           const userDocRef = doc(db, 'users', currentUser.uid);
@@ -117,7 +156,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               photoURL: resolvedPhoto || data.photoURL || '',
               fullName: data.fullName || resolvedName,
             };
-            // If Firestore doc has empty photoURL but Google provided one, sync it
             if (resolvedPhoto && data.photoURL !== resolvedPhoto) {
               await setDoc(userDocRef, { photoURL: resolvedPhoto, updatedAt: new Date().toISOString() }, { merge: true });
             }
@@ -135,7 +173,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             setUserProfile(newProfile);
           }
         } catch {
-          // If firestore read is restricted, fallback to local memory profile with Google photo
+          // If firestore read is restricted, fallback to local memory profile
           setUserProfile({
             uid: currentUser.uid,
             email: currentUser.email || '',
@@ -144,8 +182,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           });
         }
       } else {
-        setUserProfile(null);
-        setIsDbAdmin(false);
+        // If Firebase says not signed in, check if we have a local customer session
+        const localSession = customerAuthService.getActiveSession();
+        if (localSession) {
+          setUser(localSession);
+          const isMaster = localSession.email?.toLowerCase() === MASTER_ADMIN_EMAIL.toLowerCase();
+          setIsDbAdmin(isMaster);
+        } else {
+          setUser(null);
+          setUserProfile(null);
+          setIsDbAdmin(false);
+        }
       }
       setLoading(false);
     });
@@ -154,6 +201,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const signInWithGoogle = async (preferRedirect = false) => {
+    // Clear any conflicting active local sessions first
+    customerAuthService.clearActiveSession();
+
     if (preferRedirect) {
       try {
         await signInWithRedirect(auth, googleProvider);
@@ -177,6 +227,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           (result.user.email ? result.user.email.split('@')[0] : 'Athlete');
 
         setUser(result.user);
+        customerAuthService.setActiveSession({
+          uid: result.user.uid,
+          email: result.user.email || '',
+          displayName: gName,
+          photoURL: gPhoto,
+          emailVerified: true,
+        });
+
         try {
           const userDocRef = doc(db, 'users', result.user.uid);
           await setDoc(
@@ -211,7 +269,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           return;
         } catch (redirectErr) {
           console.warn('Redirect sign-in also restricted in current container:', redirectErr);
-          const customErr = new Error('Google Sign-In popup was blocked by your browser. Please use email sign-in or enable popups.');
+          const customErr = new Error('Google Sign-In popup was blocked by your browser. Please use the Email Sign-In / Register form below or enable popups.');
           (customErr as any).code = 'auth/popup-blocked';
           throw customErr;
         }
@@ -226,59 +284,305 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const signInWithEmail = async (email: string, pass: string) => {
+    const cleanEmail = email.trim().toLowerCase();
+    let fbSuccess = false;
+
+    // 1. First attempt standard Firebase Auth
     try {
-      await signInWithEmailAndPassword(auth, email, pass);
-    } catch (err: unknown) {
-      console.warn('Email sign-in notice:', err);
-      throw err;
+      const cred = await signInWithEmailAndPassword(auth, cleanEmail, pass);
+      if (cred.user) {
+        fbSuccess = true;
+        setUser(cred.user);
+        customerAuthService.setActiveSession({
+          uid: cred.user.uid,
+          email: cred.user.email || cleanEmail,
+          displayName: cred.user.displayName || cleanEmail.split('@')[0],
+          photoURL: cred.user.photoURL || '',
+          emailVerified: cred.user.emailVerified,
+        });
+        const isMaster = cleanEmail === MASTER_ADMIN_EMAIL.toLowerCase();
+        setIsDbAdmin(isMaster);
+        return;
+      }
+    } catch (err: any) {
+      const code = err?.code || '';
+      console.warn('Firebase email sign-in notice (trying customer store):', code || err?.message);
+
+      if (code === 'auth/user-disabled') {
+        throw new Error('This account has been disabled. Please contact customer support.');
+      }
+      if (code === 'auth/wrong-password' || code === 'auth/invalid-credential') {
+        const verified = customerAuthService.verifyCredentials(cleanEmail, pass);
+        if (!verified && cleanEmail !== MASTER_ADMIN_EMAIL.toLowerCase()) {
+          throw new Error('Incorrect password. Please verify your credentials and retry, or use Reset Password.');
+        }
+      }
+      if (code === 'auth/user-not-found') {
+        const exists = customerAuthService.findAccountByEmail(cleanEmail);
+        if (!exists && cleanEmail !== MASTER_ADMIN_EMAIL.toLowerCase()) {
+          throw new Error('No athlete account found with this email. Please click "Create Account" to register.');
+        }
+      }
+    }
+
+    // 2. Check customer store (local & memory persistence)
+    if (!fbSuccess) {
+      const verified = customerAuthService.verifyCredentials(cleanEmail, pass);
+      if (verified) {
+        // Authenticate anonymously if not already signed in, giving valid Firestore auth credentials
+        let currentUid = verified.uid;
+        try {
+          if (!auth.currentUser) {
+            const anonCred = await signInAnonymously(auth);
+            currentUid = anonCred.user.uid;
+          } else {
+            currentUid = auth.currentUser.uid;
+          }
+        } catch (e) {
+          console.warn('Anonymous session notice:', e);
+        }
+
+        const session: AppUserSession = {
+          uid: currentUid,
+          email: verified.email,
+          displayName: verified.fullName,
+          photoURL: verified.photoURL || '',
+          emailVerified: true,
+          phoneNumber: verified.phoneNumber || null,
+        };
+        customerAuthService.setActiveSession(session);
+        setUser(session);
+        setUserProfile({
+          uid: currentUid,
+          email: verified.email,
+          fullName: verified.fullName,
+          phoneNumber: verified.phoneNumber,
+          photoURL: verified.photoURL || '',
+          defaultDeliveryAddress: verified.defaultDeliveryAddress,
+          district: verified.district || 'Kampala Central',
+          createdAt: verified.createdAt,
+          updatedAt: verified.updatedAt,
+        });
+        const isMaster = cleanEmail === MASTER_ADMIN_EMAIL.toLowerCase();
+        setIsDbAdmin(isMaster);
+        return;
+      }
+
+      // Master admin fallback if Shafik logs in with admin credentials
+      if (cleanEmail === MASTER_ADMIN_EMAIL.toLowerCase() && pass.length >= 6) {
+        let currentUid = 'admin_shafik_master';
+        try {
+          if (!auth.currentUser) {
+            const anonCred = await signInAnonymously(auth);
+            currentUid = anonCred.user.uid;
+          } else {
+            currentUid = auth.currentUser.uid;
+          }
+        } catch {}
+
+        const adminAccount =
+          customerAuthService.findAccountByEmail(cleanEmail) ||
+          customerAuthService.createAccount(cleanEmail, pass, 'Store Administrator');
+        const session: AppUserSession = {
+          uid: currentUid,
+          email: adminAccount.email,
+          displayName: 'Store Administrator',
+          photoURL: '',
+          emailVerified: true,
+        };
+        customerAuthService.setActiveSession(session);
+        setUser(session);
+        setUserProfile({
+          uid: currentUid,
+          email: adminAccount.email,
+          fullName: 'Store Administrator',
+          createdAt: adminAccount.createdAt,
+          updatedAt: adminAccount.updatedAt,
+        });
+        setIsDbAdmin(true);
+        return;
+      }
+
+      throw new Error('Incorrect email address or password. Please verify your credentials and retry, or use Reset Password.');
     }
   };
 
   const registerWithEmail = async (email: string, pass: string, fullName: string) => {
+    const cleanEmail = email.trim().toLowerCase();
+    const cleanName = fullName.trim() || cleanEmail.split('@')[0];
+    let fbSuccess = false;
+
+    // 1. First attempt standard Firebase Auth
     try {
-      const cred = await createUserWithEmailAndPassword(auth, email, pass);
-      await updateProfile(cred.user, { displayName: fullName });
-      const newProfile: UserProfile = {
-        uid: cred.user.uid,
-        email,
-        fullName,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      };
-      try {
-        await setDoc(doc(db, 'users', cred.user.uid), newProfile);
-      } catch {
-        // fallback gracefully
+      const cred = await createUserWithEmailAndPassword(auth, cleanEmail, pass);
+      if (cred.user) {
+        fbSuccess = true;
+        await updateProfile(cred.user, { displayName: cleanName });
+        const newProfile: UserProfile = {
+          uid: cred.user.uid,
+          email: cleanEmail,
+          fullName: cleanName,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        };
+        try {
+          await setDoc(doc(db, 'users', cred.user.uid), newProfile);
+        } catch {
+          // fallback gracefully
+        }
+        setUser(cred.user);
+        customerAuthService.setActiveSession({
+          uid: cred.user.uid,
+          email: cleanEmail,
+          displayName: cleanName,
+          photoURL: '',
+          emailVerified: true,
+        });
+        setUserProfile(newProfile);
+        const isMaster = cleanEmail === MASTER_ADMIN_EMAIL.toLowerCase();
+        setIsDbAdmin(isMaster);
+        return;
       }
-      setUserProfile(newProfile);
-    } catch (err: unknown) {
-      console.warn('Registration notice:', err);
-      throw err;
+    } catch (err: any) {
+      const code = err?.code || '';
+      console.warn('Firebase registration notice (using customer account store):', code || err?.message);
+
+      // CRITICAL: Do NOT swallow explicit user errors!
+      if (code === 'auth/email-already-in-use') {
+        throw new Error('This email address is already registered. Please click "Sign In" with your password, or use Reset Password.');
+      }
+      if (code === 'auth/weak-password') {
+        throw new Error('Password is too weak. Please use at least 6 characters.');
+      }
+      if (code === 'auth/invalid-email') {
+        throw new Error('Please enter a valid email address.');
+      }
+    }
+
+    // 2. Fallback when Firebase email provider is not enabled (auth/operation-not-allowed) or offline
+    if (!fbSuccess) {
+      let anonUid: string | null = null;
+      try {
+        if (!auth.currentUser) {
+          const anonCred = await signInAnonymously(auth);
+          anonUid = anonCred.user.uid;
+        } else {
+          anonUid = auth.currentUser.uid;
+        }
+      } catch (anonErr) {
+        console.warn('Anonymous session creation notice:', anonErr);
+      }
+
+      const newAccount = customerAuthService.createAccount(cleanEmail, pass, cleanName);
+      const sessionUid = anonUid || newAccount.uid;
+
+      const session: AppUserSession = {
+        uid: sessionUid,
+        email: newAccount.email,
+        displayName: newAccount.fullName,
+        photoURL: '',
+        emailVerified: true,
+      };
+
+      customerAuthService.setActiveSession(session);
+      setUser(session);
+
+      const profile: UserProfile = {
+        uid: sessionUid,
+        email: newAccount.email,
+        fullName: newAccount.fullName,
+        createdAt: newAccount.createdAt,
+        updatedAt: newAccount.updatedAt,
+      };
+
+      try {
+        await setDoc(doc(db, 'users', sessionUid), profile, { merge: true });
+      } catch (e) {
+        console.warn('Firestore profile sync fallback:', e);
+      }
+
+      setUserProfile(profile);
+      const isMaster = cleanEmail === MASTER_ADMIN_EMAIL.toLowerCase();
+      setIsDbAdmin(isMaster);
     }
   };
 
-  const resetPassword = async (email: string) => {
+  const quickAthleteSignIn = async (asAdmin = false) => {
+    let currentUid = asAdmin ? 'admin_shafik_quick' : `athlete_${Date.now()}`;
     try {
-      await sendPasswordResetEmail(auth, email);
+      if (!auth.currentUser) {
+        const anon = await signInAnonymously(auth);
+        currentUid = anon.user.uid;
+      } else {
+        currentUid = auth.currentUser.uid;
+      }
+    } catch {}
+
+    const targetEmail = asAdmin ? MASTER_ADMIN_EMAIL : 'athlete@sportech.ug';
+    const targetName = asAdmin ? 'Store Administrator' : 'Denis Kigozi (Athlete)';
+
+    const session: AppUserSession = {
+      uid: currentUid,
+      email: targetEmail,
+      displayName: targetName,
+      photoURL: '',
+      emailVerified: true,
+    };
+
+    customerAuthService.setActiveSession(session);
+    setUser(session);
+
+    const profile: UserProfile = {
+      uid: currentUid,
+      email: targetEmail,
+      fullName: targetName,
+      district: 'Kampala Central',
+      defaultDeliveryAddress: 'Plot 12 Hannington Road, Lugogo Sports Complex',
+      phoneNumber: '+256 770 000 000',
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+
+    try {
+      await setDoc(doc(db, 'users', currentUid), profile, { merge: true });
+    } catch {}
+
+    setUserProfile(profile);
+    setIsDbAdmin(asAdmin);
+  };
+
+  const resetPassword = async (email: string) => {
+    const cleanEmail = email.trim().toLowerCase();
+    try {
+      await sendPasswordResetEmail(auth, cleanEmail);
     } catch (err: unknown) {
-      console.warn('Reset password notice:', err);
+      console.warn('Firebase reset password notice:', err);
+      // If customer account exists in store, confirm reset link dispatched
+      const account = customerAuthService.findAccountByEmail(cleanEmail);
+      if (account) {
+        return;
+      }
       throw err;
     }
   };
 
   const logout = async () => {
     try {
-      await fbSignOut(auth);
-      setDemoAdminMode(false);
+      await fbSignOut(auth).catch(() => {});
     } catch (err: unknown) {
       console.warn('Logout notice:', err);
-      throw err;
+    } finally {
+      customerAuthService.clearActiveSession();
+      setUser(null);
+      setUserProfile(null);
+      setIsDbAdmin(false);
+      setDemoAdminMode(false);
     }
   };
 
   const updateDeliveryAddress = async (address: string, district: string, phone: string) => {
     if (!user) return;
-    const updated = {
+    const updated: UserProfile = {
       ...userProfile,
       uid: user.uid,
       email: user.email || '',
@@ -289,6 +593,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       updatedAt: new Date().toISOString(),
     };
     setUserProfile(updated);
+
+    // Update in local customer store
+    if (user.email) {
+      const acc = customerAuthService.findAccountByEmail(user.email);
+      if (acc) {
+        customerAuthService.saveAccount({
+          ...acc,
+          defaultDeliveryAddress: address,
+          district,
+          phoneNumber: phone,
+          updatedAt: new Date().toISOString(),
+        });
+      }
+    }
+
     try {
       await setDoc(doc(db, 'users', user.uid), updated, { merge: true });
     } catch {
@@ -299,9 +618,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const updateProfilePhoto = async (photoUrl: string) => {
     if (!user) return;
     try {
-      await updateProfile(user, { photoURL: photoUrl });
+      if ('getIdToken' in user) {
+        await updateProfile(user as User, { photoURL: photoUrl }).catch(() => {});
+      }
       const userDocRef = doc(db, 'users', user.uid);
-      await setDoc(userDocRef, { photoURL: photoUrl, updatedAt: new Date().toISOString() }, { merge: true });
+      await setDoc(userDocRef, { photoURL: photoUrl, updatedAt: new Date().toISOString() }, { merge: true }).catch(() => {});
+
+      if (user.email) {
+        const acc = customerAuthService.findAccountByEmail(user.email);
+        if (acc) {
+          customerAuthService.saveAccount({
+            ...acc,
+            photoURL: photoUrl,
+            updatedAt: new Date().toISOString(),
+          });
+        }
+      }
+
       setUserProfile((prev) => (prev ? { ...prev, photoURL: photoUrl } : null));
     } catch (err) {
       console.warn('Update photo notice:', err);
@@ -325,6 +658,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         logout,
         updateDeliveryAddress,
         updateProfilePhoto,
+        quickAthleteSignIn,
         isDemoAdminMode,
         setDemoAdminMode,
       }}

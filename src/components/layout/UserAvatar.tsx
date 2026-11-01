@@ -37,12 +37,12 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
 
   // Determine initials fallback
   const getInitials = (name: string | null) => {
-    if (!name) return 'A';
-    const parts = name.trim().split(/\s+/);
-    if (parts.length >= 2 && parts[0][0] && parts[1][0]) {
+    if (!name || !name.trim()) return 'A';
+    const parts = name.trim().split(/\s+/).filter(Boolean);
+    if (parts.length >= 2 && parts[0]?.[0] && parts[1]?.[0]) {
       return (parts[0][0] + parts[1][0]).toUpperCase();
     }
-    return name.slice(0, 2).toUpperCase();
+    return (parts[0] || 'A').slice(0, 2).toUpperCase();
   };
 
   const initials = getInitials(fullName);

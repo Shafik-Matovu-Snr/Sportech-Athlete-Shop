@@ -12,34 +12,7 @@ import { PickupLocation } from '../types';
 const PICKUP_COLLECTION = 'pickup_locations';
 const STORAGE_KEY = 'sportech_pickup_locations_cache';
 
-export const DEFAULT_PICKUP_LOCATIONS: PickupLocation[] = [
-  {
-    id: 'pickup_lugogo_hub',
-    name: 'Lugogo National Stadium Athlete Bay',
-    address: 'Lugogo Bypass, Behind National Tennis Club & Indoor Arena',
-    district: 'Kampala Central (Nakasero / Kololo / Lugogo)',
-    contactPhone: '0772 458 921',
-    contactPerson: 'Coach Emma (Kit Desk)',
-    operatingHours: 'Mon - Sat: 8:00 AM - 7:30 PM · Sun: 9:00 AM - 3:00 PM',
-    instructions: 'Present your Order Number and MoMo transaction reference at the Kit Collection Desk for immediate gear inspection and handoff.',
-    isActive: true,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-  {
-    id: 'pickup_nakasero_lab',
-    name: 'Nakasero Sportech Pro Shop',
-    address: 'Plot 14 Kyadondo Road, Nakasero Hill',
-    district: 'Kampala Central (Nakasero / Kololo / Lugogo)',
-    contactPhone: '0701 332 190',
-    contactPerson: 'Sarah Nakato (Front Desk)',
-    operatingHours: 'Mon - Fri: 8:30 AM - 6:30 PM · Sat: 9:00 AM - 5:00 PM',
-    instructions: 'Free athlete parking available at gate. Check in with reception for your packaged athletic gear.',
-    isActive: true,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-];
+export const DEFAULT_PICKUP_LOCATIONS: PickupLocation[] = [];
 
 function notifyPickupLocationsUpdated() {
   window.dispatchEvent(new Event('sportech_pickup_locations_updated'));
@@ -49,16 +22,16 @@ export const pickupLocationsService = {
   getLocalPickupLocations(): PickupLocation[] {
     try {
       const cached = localStorage.getItem(STORAGE_KEY);
-      if (cached) {
+      if (cached !== null) {
         const parsed = JSON.parse(cached);
-        if (Array.isArray(parsed) && parsed.length > 0) {
+        if (Array.isArray(parsed)) {
           return parsed;
         }
       }
     } catch (e) {
       console.warn('Failed to parse cached pickup locations:', e);
     }
-    return DEFAULT_PICKUP_LOCATIONS;
+    return [];
   },
 
   setLocalCache(locations: PickupLocation[]) {

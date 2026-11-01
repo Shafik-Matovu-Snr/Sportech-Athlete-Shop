@@ -60,9 +60,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onSelectProdu
           </div>
         )}
 
-        {/* Quiet Discipline Indicator (Clean text, unboxed) */}
-        <div className="absolute top-2.5 left-2.5 bg-white/90 backdrop-blur-xs px-2 py-0.5 rounded text-[11px] font-semibold text-slate-700 border border-slate-200/60 shadow-2xs">
-          {product.sportName.split('/')[0].trim()}
+        {/* Quiet Discipline Indicator (Clean text, unboxed with Soria) */}
+        <div className="absolute top-2.5 left-2.5 bg-white/95 backdrop-blur-xs px-2.5 py-1 rounded text-[11px] font-bold text-slate-800 border border-slate-200/80 shadow-2xs font-soria tracking-wider uppercase">
+          {(product.sportName || product.sport || 'Gear').split('/')[0].trim()}
         </div>
 
         {/* Quick Action Overlay on Hover */}
@@ -95,36 +95,36 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onSelectProdu
       </div>
 
       {/* Info Body */}
-      <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
+      <div className="p-3.5 sm:p-4 flex-1 flex flex-col justify-between space-y-3 font-gavency">
         <div>
           {/* Metadata: Zero-Pill Unboxed Text */}
-          <div className="flex items-center gap-1.5 text-xs text-slate-500 mb-1.5 font-medium">
+          <div className="flex items-center gap-1.5 text-xs text-slate-500 mb-1.5 font-medium font-gavency">
             <span>{product.brand}</span>
             <span aria-hidden="true" className="text-slate-300">·</span>
             <span>{product.segmentName}</span>
           </div>
 
-          <h3 className="font-bold text-[#111111] text-sm leading-snug group-hover:text-[#245BFF] transition-colors line-clamp-2">
+          <h3 className="font-casta font-bold text-[#111111] text-sm sm:text-base leading-snug group-hover:text-[#245BFF] transition-colors line-clamp-2">
             {product.name}
           </h3>
 
           {/* Technical Specs Snippet */}
           {product.specs && product.specs.length > 0 && (
-            <p className="text-xs text-slate-500 mt-1 line-clamp-1">
+            <p className="font-gavency text-xs text-slate-500 mt-1 line-clamp-1">
               {product.specs.join(' · ')}
             </p>
           )}
         </div>
 
         {/* Price & Stock Status Bar */}
-        <div className="pt-3 border-t border-slate-100 flex items-baseline justify-between">
+        <div className="pt-3 border-t border-slate-100 flex items-baseline justify-between gap-2">
           <div>
-            <span className="text-base font-black text-[#111111] tabular-nums tracking-tight">
+            <span className="font-galgo text-base sm:text-lg font-black text-[#111111] tabular-nums tracking-wide">
               {formatUGX(product.price)}
             </span>
           </div>
 
-          <div className="text-xs">
+          <div className="text-xs font-gavency">
             {isOutOfStock ? (
               <span className="text-[#D92D20] font-semibold">Sold Out</span>
             ) : product.stockQuantity <= 5 ? (

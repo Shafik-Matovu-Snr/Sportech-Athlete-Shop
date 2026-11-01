@@ -22,6 +22,8 @@ import { SportIcon, getSportDisplayName } from '../common/SportIcon';
 import { ProductCard } from '../catalog/ProductCard';
 import { formatUGX } from '../../utils/format';
 import { siteContentService, HomePageContent } from '../../services/siteContent';
+import { JumiaHeroAdvertSlider } from './JumiaHeroAdvertSlider';
+import { JumiaDealsSection } from './JumiaDealsSection';
 
 interface HomeLandingViewProps {
   products: Product[];
@@ -49,7 +51,9 @@ export const HomeLandingView: React.FC<HomeLandingViewProps> = ({
       setHomeContent(siteContentService.getSiteContent().home);
     };
     window.addEventListener('sportech_site_content_updated', handleUpdate);
-    siteContentService.syncFromFirestore().then((c) => setHomeContent(c.home));
+    siteContentService.syncFromFirestore().then((c) => {
+      if (c && c.home) setHomeContent(c.home);
+    }).catch(() => {});
     return () => window.removeEventListener('sportech_site_content_updated', handleUpdate);
   }, []);
 
@@ -57,8 +61,8 @@ export const HomeLandingView: React.FC<HomeLandingViewProps> = ({
   const sampleProducts = products.filter((p) => p.isActive).slice(0, 8);
 
   // Active disciplines configured via admin CMS
-  const activeDisciplines = (homeContent.disciplinesSection.disciplines || []).filter(
-    (d) => d.isActive !== false
+  const activeDisciplines = (homeContent?.disciplinesSection?.disciplines || []).filter(
+    (d) => d && d.isActive !== false
   );
 
   // Slider state for the 2-placeholder sports discipline carousel
@@ -93,267 +97,25 @@ export const HomeLandingView: React.FC<HomeLandingViewProps> = ({
     setDisciplineSlideIndex(index);
   };
 
-  const [selectedCategoryTab, setSelectedCategoryTab] = React.useState<string>('all');
-
-  // Filter sample products for the Live Inventory Highlight card based on interactive tab
-  const highlightProducts = React.useMemo(() => {
-    if (selectedCategoryTab === 'all') return sampleProducts.slice(0, 3);
-    const filtered = sampleProducts.filter((p) => p.sport === selectedCategoryTab);
-    return filtered.length > 0 ? filtered.slice(0, 3) : sampleProducts.slice(0, 3);
-  }, [sampleProducts, selectedCategoryTab]);
-
   return (
-    <div className="space-y-12 pb-16 animate-in fade-in duration-300">
-      {/* 1. VISUAL HERO BANNER - High-impact athletic showcase on warm white */}
-      <section className="relative overflow-hidden bg-[#FAF8F5] text-slate-900 border-b border-stone-200/90 shadow-2xs">
-        {/* Athletic geometric track grid lines overlay */}
-        <div className="absolute inset-0 bg-[radial-gradient(#245BFF_1.2px,transparent_1.2px)] [background-size:28px_28px] opacity-[0.08] pointer-events-none" />
+    <div className="space-y-10 pb-16 animate-in fade-in duration-300">
+      {/* 1. JUMIA-STYLE HERO ADVERT CAROUSEL (Auto-rotates every 4s, angled split layout, schedule tags, price pill) */}
+      <JumiaHeroAdvertSlider
+        onNavigateToCatalog={onNavigateToCatalog}
+        onSelectDealProduct={(dealName) => {
+          const match = products.find((p) =>
+            p.name.toLowerCase().includes(dealName.toLowerCase().slice(0, 12))
+          );
+          if (match) onSelectProduct(match);
+        }}
+      />
 
-        {/* Dynamic ambient athletic glow orbs */}
-        <div className="absolute -top-32 -right-32 w-[30rem] h-[30rem] bg-gradient-to-br from-[#245BFF]/15 to-sky-300/10 rounded-full blur-3xl pointer-events-none" />
-        <div
-          className="absolute -bottom-32 -left-32 w-[28rem] h-[28rem] bg-gradient-to-tr from-amber-200/20 to-blue-200/15 rounded-full blur-3xl pointer-events-none"
-        />
-
-        {/* Athletic track curve watermark in background */}
-        <svg
-          className="absolute right-0 top-0 h-full w-2/3 pointer-events-none opacity-[0.07]"
-          viewBox="0 0 800 600"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <circle cx="800" cy="300" r="450" stroke="#245BFF" strokeWidth="2" strokeDasharray="8 8" />
-          <circle cx="800" cy="300" r="380" stroke="#0F172A" strokeWidth="1.5" />
-          <circle cx="800" cy="300" r="310" stroke="#245BFF" strokeWidth="2" />
-          <circle cx="800" cy="300" r="240" stroke="#0F172A" strokeWidth="1.5" strokeDasharray="4 4" />
-        </svg>
-
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-8 py-12 sm:py-16 lg:py-20">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-            {/* Left Content Column */}
-            <div className="lg:col-span-7 space-y-6 text-left">
-              {/* Dynamic Live Hub Kicker with Radar Ping */}
-              <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white border border-stone-200/90 text-[#245BFF] text-xs font-semibold uppercase tracking-wider shadow-2xs">
-                <span className="relative flex h-2.5 w-2.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
-                </span>
-                <span>{homeContent.hero.kicker}</span>
-                <span className="text-slate-300">·</span>
-                <span className="text-slate-800 font-bold">{homeContent.hero.kickerLocation}</span>
-              </div>
-
-              {/* High-Impact Headline with Gradient Glow */}
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight text-slate-900 drop-shadow-2xs">
-                {homeContent.hero.title}{' '}
-                {homeContent.hero.titleGradient && (
-                  <>
-                    <br />
-                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#245BFF] via-blue-600 to-[#1238C7]">
-                      {homeContent.hero.titleGradient}
-                    </span>
-                  </>
-                )}
-              </h1>
-
-              <p className="text-sm sm:text-base text-slate-600 max-w-xl font-normal leading-relaxed">
-                {homeContent.hero.subtitle}
-              </p>
-
-              {/* Call to Actions with Shimmer & Tactile Feedback */}
-              <div className="flex flex-wrap items-center gap-3 pt-2">
-                <button
-                  onClick={() => onNavigateToCatalog()}
-                  className="px-6 py-3.5 rounded-xl bg-gradient-to-r from-[#245BFF] to-[#1A4AE6] hover:from-[#1A4AE6] hover:to-[#133BC7] text-white font-bold text-xs uppercase tracking-wider transition-all duration-200 shadow-md shadow-blue-500/25 hover:shadow-lg hover:shadow-blue-500/40 hover:-translate-y-0.5 flex items-center gap-2 cursor-pointer group"
-                >
-                  <ShoppingBag className="w-4 h-4" />
-                  <span>{homeContent.hero.primaryButtonText}</span>
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform duration-200" />
-                </button>
-
-                <button
-                  onClick={onNavigateToAbout}
-                  className="px-6 py-3.5 rounded-xl bg-white hover:bg-stone-50 text-slate-800 border border-stone-300 hover:border-stone-400 font-bold text-xs uppercase tracking-wider transition-all duration-200 shadow-2xs cursor-pointer hover:-translate-y-0.5"
-                >
-                  {homeContent.hero.secondaryButtonText}
-                </button>
-
-                <button
-                  onClick={() => onNavigateToHelp('track')}
-                  className="px-4 py-3.5 rounded-xl text-slate-600 hover:text-[#245BFF] hover:bg-white font-semibold text-xs tracking-wider transition-all cursor-pointer flex items-center gap-2 group"
-                >
-                  <span className="w-2 h-2 rounded-full bg-[#245BFF] group-hover:scale-125 transition-transform" />
-                  <HelpCircle className="w-4 h-4 text-[#245BFF]" />
-                  <span>{homeContent.hero.trackOrderButtonText}</span>
-                </button>
-              </div>
-
-              {/* Key Trust Pillars - Micro-Interactive Tiles on warm white */}
-              <div className="pt-6 border-t border-stone-200/80 grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="p-3 rounded-xl bg-white hover:bg-white border border-stone-200/90 hover:border-blue-400/50 transition-all duration-200 flex items-center gap-3 shadow-2xs">
-                  <div className="w-9 h-9 rounded-lg bg-blue-50 text-[#245BFF] border border-blue-100 flex items-center justify-center shrink-0">
-                    <Clock className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <div className="font-black text-slate-900 text-sm tabular-nums">
-                      {homeContent.hero.badge1.title}
-                    </div>
-                    <div className="text-slate-500 text-[11px] font-medium leading-tight">
-                      {homeContent.hero.badge1.subtitle}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="p-3 rounded-xl bg-white hover:bg-white border border-stone-200/90 hover:border-emerald-400/50 transition-all duration-200 flex items-center gap-3 shadow-2xs">
-                  <div className="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center shrink-0">
-                    <ShieldCheck className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <div className="font-black text-slate-900 text-sm">{homeContent.hero.badge2.title}</div>
-                    <div className="text-slate-500 text-[11px] font-medium leading-tight">
-                      {homeContent.hero.badge2.subtitle}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="p-3 rounded-xl bg-white hover:bg-white border border-stone-200/90 hover:border-amber-400/50 transition-all duration-200 flex items-center gap-3 shadow-2xs">
-                  <div className="w-9 h-9 rounded-lg bg-amber-50 text-amber-600 border border-amber-100 flex items-center justify-center shrink-0">
-                    <CreditCard className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <div className="font-black text-slate-900 text-sm">{homeContent.hero.badge3.title}</div>
-                    <div className="text-slate-500 text-[11px] font-medium leading-tight">
-                      {homeContent.hero.badge3.subtitle}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Right Visual Card Showcase - Dynamic Live Inventory Highlight */}
-            <div className="lg:col-span-5">
-              <div className="bg-white border border-stone-200/90 rounded-2xl p-5 shadow-xl relative overflow-hidden group">
-                {/* Subtle top edge accent */}
-                <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#245BFF] via-blue-400 to-[#1238C7]" />
-
-                {/* Card Header with Live Radar Status & Sport Count */}
-                <div className="flex items-center justify-between pb-3.5 border-b border-stone-100">
-                  <div className="flex items-center gap-2.5">
-                    <span className="relative flex h-2.5 w-2.5">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75" />
-                      <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
-                    </span>
-                    <span className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
-                      <span>{homeContent.hero.testingBayTitle}</span>
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-blue-50 text-[#245BFF] border border-blue-200 font-mono font-bold">
-                      Official Disciplines
-                    </span>
-                  </div>
-                </div>
-
-                {/* Interactive Category Filter Pills for Highlighting */}
-                <div className="flex items-center gap-1.5 py-2.5 overflow-x-auto no-scrollbar border-b border-stone-100">
-                  {[
-                    { id: 'all', label: 'All Picks' },
-                    { id: 'football', label: 'Football' },
-                    { id: 'running', label: 'Running' },
-                    { id: 'basketball', label: 'Basketball' },
-                  ].map((tab) => (
-                    <button
-                      key={tab.id}
-                      onClick={() => setSelectedCategoryTab(tab.id)}
-                      className={`px-2.5 py-1 rounded-lg text-[11px] font-bold tracking-wider uppercase transition-all cursor-pointer whitespace-nowrap ${
-                        selectedCategoryTab === tab.id
-                          ? 'bg-[#245BFF] text-white shadow-2xs'
-                          : 'bg-stone-100 text-slate-600 hover:bg-stone-200 hover:text-slate-900'
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  ))}
-                </div>
-
-                {/* Live Products List with Dynamic Tactile Hover */}
-                <div className="mt-3.5 space-y-2.5">
-                  {highlightProducts.length === 0 ? (
-                    <div className="p-6 text-center rounded-xl bg-stone-50 border border-stone-200/80 space-y-2">
-                      <ShoppingBag className="w-8 h-8 text-[#245BFF] mx-auto opacity-70" />
-                      <p className="text-xs text-slate-900 font-bold">Store Catalog Ready</p>
-                      <p className="text-[11px] text-slate-500">
-                        Products added via the Admin Console will feature live here.
-                      </p>
-                    </div>
-                  ) : (
-                    highlightProducts.map((item) => (
-                      <div
-                        key={item.id}
-                        onClick={() => onSelectProduct(item)}
-                        className="group/item flex items-center gap-3.5 p-2.5 rounded-xl bg-[#FAF8F5] hover:bg-white border border-stone-200/80 hover:border-blue-400 hover:shadow-md transition-all duration-200 cursor-pointer hover:-translate-y-0.5 relative overflow-hidden"
-                      >
-                        <div className="relative w-14 h-14 rounded-lg overflow-hidden bg-stone-100 shrink-0 border border-stone-200 flex items-center justify-center">
-                          {item.imageUrl ? (
-                            <img
-                              src={item.imageUrl}
-                              alt={item.name}
-                              className="w-full h-full object-cover group-hover/item:scale-110 transition-transform duration-300"
-                              onError={(e) => {
-                                (e.target as HTMLElement).style.display = 'none';
-                              }}
-                            />
-                          ) : (
-                            <ShoppingBag className="w-6 h-6 text-slate-400" />
-                          )}
-                          <div className="absolute bottom-0 inset-x-0 bg-black/60 text-[9px] text-center text-white/90 font-medium py-0.5 backdrop-blur-2xs">
-                            {item.brand}
-                          </div>
-                        </div>
-
-                        <div className="flex-1 min-w-0 text-left">
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-[10px] text-[#245BFF] font-bold uppercase tracking-wider truncate">
-                              {item.sportName.split('/')[0]}
-                            </span>
-                            <span className="w-1 h-1 rounded-full bg-stone-300" />
-                            <span className="text-[10px] text-emerald-600 font-semibold flex items-center gap-0.5">
-                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                              Lugogo Stock
-                            </span>
-                          </div>
-                          <div className="text-xs font-bold text-slate-900 truncate group-hover/item:text-[#245BFF] transition-colors">
-                            {item.name}
-                          </div>
-                          <div className="text-xs font-black text-slate-900 mt-0.5 tracking-tight">
-                            {formatUGX(item.price)}
-                          </div>
-                        </div>
-
-                        <div className="shrink-0 p-2 rounded-lg bg-white text-slate-600 border border-stone-200 group-hover/item:bg-[#245BFF] group-hover/item:text-white group-hover/item:border-transparent transition-all duration-200 shadow-2xs">
-                          <ArrowRight className="w-3.5 h-3.5 group-hover/item:translate-x-0.5 transition-transform" />
-                        </div>
-                      </div>
-                    ))
-                  )}
-                </div>
-
-                {/* Footer Link with Smooth Hover */}
-                <div className="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between text-xs">
-                  <span className="text-slate-500 text-[11px]">{homeContent.hero.coachPrompt}</span>
-                  <button
-                    onClick={() => onNavigateToContact()}
-                    className="text-[#245BFF] hover:text-blue-700 font-bold text-[11px] uppercase tracking-wider flex items-center gap-1 transition-colors cursor-pointer group/coach"
-                  >
-                    <span>{homeContent.hero.coachButtonText}</span>
-                    <ArrowRight className="w-3 h-3 group-hover/coach:translate-x-1 transition-transform" />
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* 2. JUMIA-STYLE DREAM WEEKEND / DEALS JUU SECTION (Vivid blue container before Browse by sport discipline) */}
+      <JumiaDealsSection
+        products={products}
+        onSelectProduct={onSelectProduct}
+        onNavigateToCatalog={onNavigateToCatalog}
+      />
 
       {/* 2. DISCIPLINES QUICK LAUNCHPAD - 2-Placeholder Interactive Slider */}
       <section className="max-w-7xl mx-auto px-4 sm:px-8">
@@ -374,7 +136,7 @@ export const HomeLandingView: React.FC<HomeLandingViewProps> = ({
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-1">
                 <div>
                   <div className="flex items-center gap-2.5">
-                    <h2 className="text-xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                    <h2 className="font-galgo text-lg sm:text-xl md:text-2xl font-black text-slate-900 uppercase tracking-tight flex items-center gap-2">
                       <Compass className="w-5 h-5 text-[#245BFF]" />
                       <span>{homeContent.disciplinesSection.title}</span>
                     </h2>
@@ -449,7 +211,7 @@ export const HomeLandingView: React.FC<HomeLandingViewProps> = ({
                       {/* Header row in Placeholder 1 */}
                       <div>
                         <div className="flex items-center justify-between gap-2 pb-4">
-                          <span className="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-[#245BFF] border border-blue-200/80">
+                          <span className="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-[#245BFF] border border-blue-200/80 font-soria">
                             {slot1Sport.badge || 'Featured Discipline'}
                           </span>
                           <span className="text-[11px] font-semibold text-slate-400 flex items-center gap-1.5">
@@ -460,7 +222,7 @@ export const HomeLandingView: React.FC<HomeLandingViewProps> = ({
 
                         {/* Middle Content */}
                         <div className="flex items-start gap-4 sm:gap-5 pt-1">
-                          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-[#245BFF] to-[#1238C7] text-white flex items-center justify-center text-2xl sm:text-3xl shadow-md group-hover:scale-105 group-hover:shadow-lg transition-all duration-300 shrink-0">
+                          <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-[#245BFF] to-[#1238C7] text-white flex items-center justify-center text-lg sm:text-xl shadow-md group-hover:scale-105 group-hover:shadow-lg transition-all duration-300 shrink-0">
                             {slot1Sport.icon ? (
                               <span>{slot1Sport.icon}</span>
                             ) : (
@@ -468,7 +230,7 @@ export const HomeLandingView: React.FC<HomeLandingViewProps> = ({
                             )}
                           </div>
                           <div className="space-y-1 min-w-0">
-                            <h3 className="text-xl sm:text-2xl font-black text-slate-900 group-hover:text-[#245BFF] transition-colors tracking-tight">
+                            <h3 className="font-casta text-base sm:text-lg lg:text-xl font-bold text-slate-900 group-hover:text-[#245BFF] transition-colors tracking-tight">
                               {slot1Sport.name}
                             </h3>
                             <p className="text-xs sm:text-sm text-slate-500 leading-relaxed line-clamp-2">
@@ -506,7 +268,7 @@ export const HomeLandingView: React.FC<HomeLandingViewProps> = ({
                       {/* Header row in Placeholder 2 */}
                       <div>
                         <div className="flex items-center justify-between gap-2 pb-4">
-                          <span className="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-600 border border-emerald-200/80">
+                          <span className="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-600 border border-emerald-200/80 font-soria">
                             {slot2Sport.badge || 'Federation Grade'}
                           </span>
                           <span className="text-[11px] font-semibold text-slate-400 flex items-center gap-1.5">
@@ -517,7 +279,7 @@ export const HomeLandingView: React.FC<HomeLandingViewProps> = ({
 
                         {/* Middle Content */}
                         <div className="flex items-start gap-4 sm:gap-5 pt-1">
-                          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center text-2xl sm:text-3xl shadow-md group-hover:scale-105 group-hover:shadow-lg transition-all duration-300 shrink-0">
+                          <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center text-lg sm:text-xl shadow-md group-hover:scale-105 group-hover:shadow-lg transition-all duration-300 shrink-0">
                             {slot2Sport.icon ? (
                               <span>{slot2Sport.icon}</span>
                             ) : (
@@ -525,7 +287,7 @@ export const HomeLandingView: React.FC<HomeLandingViewProps> = ({
                             )}
                           </div>
                           <div className="space-y-1 min-w-0">
-                            <h3 className="text-xl sm:text-2xl font-black text-slate-900 group-hover:text-emerald-600 transition-colors tracking-tight">
+                            <h3 className="font-casta text-base sm:text-lg lg:text-xl font-bold text-slate-900 group-hover:text-emerald-600 transition-colors tracking-tight">
                               {slot2Sport.name}
                             </h3>
                             <p className="text-xs sm:text-sm text-slate-500 leading-relaxed line-clamp-2">
@@ -605,10 +367,10 @@ export const HomeLandingView: React.FC<HomeLandingViewProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-3 border-b border-slate-200">
           <div>
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded text-[11px] font-bold bg-[#EEF3FF] text-[#245BFF] border border-blue-200 uppercase tracking-wider">
+              <span className="px-2.5 py-0.5 rounded text-[11px] font-bold bg-[#EEF3FF] text-[#245BFF] border border-blue-200 uppercase tracking-wider font-soria">
                 {homeContent.sampleGearSection.badge}
               </span>
-              <h2 className="text-xl font-black text-slate-900 tracking-tight">
+              <h2 className="font-galgo text-lg sm:text-xl md:text-2xl font-black uppercase text-slate-900 tracking-tight">
                 {homeContent.sampleGearSection.title}
               </h2>
             </div>
@@ -661,10 +423,10 @@ export const HomeLandingView: React.FC<HomeLandingViewProps> = ({
       <section className="max-w-7xl mx-auto px-4 sm:px-8">
         <div className="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-10 shadow-2xs">
           <div className="text-center max-w-2xl mx-auto space-y-2 mb-10">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#245BFF]">
+            <span className="font-soria text-xs font-bold uppercase tracking-widest text-[#245BFF]">
               {homeContent.whyChooseSection.kicker}
             </span>
-            <h2 className="text-2xl font-black text-slate-900 tracking-tight">
+            <h2 className="font-casta text-lg sm:text-xl md:text-2xl font-bold text-slate-900 tracking-tight">
               {homeContent.whyChooseSection.title}
             </h2>
             <p className="text-xs sm:text-sm text-slate-500">
@@ -673,7 +435,7 @@ export const HomeLandingView: React.FC<HomeLandingViewProps> = ({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {homeContent.whyChooseSection.pillars.map((pillar, idx) => (
+            {(homeContent?.whyChooseSection?.pillars || []).map((pillar, idx) => (
               <div
                 key={idx}
                 className="group p-6 rounded-2xl bg-[#F8FAFC] hover:bg-white border border-slate-200/90 hover:border-blue-400/50 hover:shadow-md hover:-translate-y-1 transition-all duration-200 space-y-4 relative overflow-hidden text-left"
@@ -705,7 +467,7 @@ export const HomeLandingView: React.FC<HomeLandingViewProps> = ({
                   )}
                 </div>
                 <div className="space-y-1.5">
-                  <h3 className="text-sm font-bold text-slate-900 group-hover:text-[#245BFF] transition-colors">
+                  <h3 className="font-casta text-base sm:text-lg font-bold text-slate-900 group-hover:text-[#245BFF] transition-colors">
                     {pillar.title}
                   </h3>
                   <p className="text-xs text-slate-600 leading-relaxed">
@@ -722,11 +484,11 @@ export const HomeLandingView: React.FC<HomeLandingViewProps> = ({
       <section className="max-w-7xl mx-auto px-4 sm:px-8">
         <div className="bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 text-white rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6 shadow-md">
           <div className="space-y-2 text-left">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold text-blue-300">
+            <div className="inline-flex items-center gap-2 text-xs font-bold text-blue-300 font-soria uppercase tracking-wider">
               <PhoneCall className="w-4 h-4 text-emerald-400" />
               <span>{homeContent.supportCallout.kicker}</span>
             </div>
-            <h3 className="text-lg sm:text-xl font-black">
+            <h3 className="font-galgo text-lg sm:text-xl md:text-2xl font-black uppercase tracking-tight text-white">
               {homeContent.supportCallout.title}
             </h3>
             <p className="text-xs text-slate-300 max-w-xl">

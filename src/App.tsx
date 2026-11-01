@@ -3,6 +3,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
 import { AppSidebar, ActiveScreen } from './components/layout/AppSidebar';
 import { TopHeader } from './components/layout/TopHeader';
+import { JumiaTopBanner } from './components/layout/JumiaTopBanner';
 import { AthleteDashboard } from './components/dashboard/AthleteDashboard';
 import { OrderScheduleView } from './components/dashboard/OrderScheduleView';
 import { ProductCard } from './components/catalog/ProductCard';
@@ -19,6 +20,10 @@ import { HelpCenterView, HelpTab } from './components/help/HelpCenterView';
 import { AppFooter } from './components/layout/AppFooter';
 import { Product, SportCategory, ProductSegment, Order } from './types';
 import { fetchProducts } from './services/products';
+import { siteContentService } from './services/siteContent';
+import { pickupLocationsService } from './services/pickupLocations';
+import { paymentConfigService } from './services/paymentConfig';
+import { pesapalService } from './services/pesapal';
 import { SPORTS_LIST, SEGMENTS_LIST } from './data/initialProducts';
 import { Trophy, SlidersHorizontal, X, ShieldCheck, Sparkles, Filter } from 'lucide-react';
 import { SportIcon, getSportDisplayName } from './components/common/SportIcon';
@@ -100,6 +105,60 @@ function Storefront() {
 
   useEffect(() => {
     loadCatalog();
+
+    // Synchronize administrator database configurations to eliminate code-generated defaults
+    siteContentService.syncFromFirestore().catch(() => {});
+    pickupLocationsService.fetchPickupLocations().catch(() => {});
+    paymentConfigService.syncFromFirestore().catch(() => {});
+
+    // Check if customer returned from PesaPal hosted checkout
+    if (typeof window !== 'undefined') {
+      const urlParams = new URLSearchParams(window.location.search);
+      const isPesaPalReturn = urlParams.get('pesapal_return') === 'true';
+      const trackingId = urlParams.get('tracking_id') || urlParams.get('OrderTrackingId');
+      const merchantRef = urlParams.get('ref') || urlParams.get('OrderMerchantReference');
+
+      if (isPesaPalReturn && trackingId) {
+        pesapalService.checkStatus(trackingId, merchantRef || undefined).then((statusRes) => {
+          console.log('[App] PesaPal return verified status:', statusRes);
+          // Clean URL params to avoid re-triggering on manual reload
+          window.history.replaceState({}, document.title, window.location.pathname);
+
+          // If session contains order details, display confirmation modal
+          try {
+            const rawStored = sessionStorage.getItem('sportech_pending_pesapal');
+            if (rawStored) {
+              const parsed = JSON.parse(rawStored);
+              sessionStorage.removeItem('sportech_pending_pesapal');
+              setConfirmedOrder({
+                orderNumber: parsed.orderNumber || merchantRef || 'SPT-ORDER',
+                customerId: 'athlete',
+                customerEmail: '',
+                customerName: 'Athlete',
+                customerPhone: '',
+                deliveryAddress: 'Uganda',
+                district: 'Kampala',
+                items: JSON.stringify([]),
+                subtotal: parsed.totalAmount || 0,
+                deliveryFee: 0,
+                totalAmount: parsed.totalAmount || statusRes.amount || 0,
+                currency: 'UGX',
+                paymentMethod: 'pesapal',
+                paymentStatus: statusRes.paymentStatus === 'paid' ? 'paid' : 'pending_verification',
+                orderStatus: statusRes.paymentStatus === 'paid' ? 'processing' : 'pending',
+                transactionReference: statusRes.confirmationCode || trackingId,
+                paymentGateway: 'PesaPal API 3.0 (Uganda MoMo)',
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString(),
+              });
+            }
+          } catch (e) {
+            console.warn('Could not restore pesapal order info from storage:', e);
+          }
+        });
+      }
+    }
+
     const handleCatalogUpdate = () => {
       loadCatalog();
     };
@@ -171,6 +230,9 @@ function Storefront() {
 
       {/* 2. Main Viewport Area (Offset by sidebar width on desktop) */}
       <div className="flex-1 lg:pl-64 flex flex-col min-w-0">
+        {/* Top Advert & Super Deals Announcement Ribbon (Jumia-style billboard above nav) */}
+        <JumiaTopBanner onNavigateToCatalog={() => handleNavigate('catalog')} />
+
         {/* Top Header Bar with Search pushed to right & Navigation Links */}
         <TopHeader
           activeScreen={activeScreen}

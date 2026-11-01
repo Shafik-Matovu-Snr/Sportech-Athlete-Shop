@@ -19,7 +19,7 @@ export const Hero: React.FC<HeroProps> = ({ onExploreSports, onSelectSpecificSpo
               <span>National Athletic Performance &amp; Gear Center</span>
             </div>
 
-            <h1 className="font-sans text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-[#111111] leading-[1.12] text-balance">
+            <h1 className="font-galgo text-2xl sm:text-3xl md:text-4xl lg:text-[40px] font-black uppercase tracking-tight text-[#111111] leading-[1.1] text-balance">
               Equipping Champions <span className="text-[#245BFF]">On and Off</span> The Pitch.
             </h1>
 

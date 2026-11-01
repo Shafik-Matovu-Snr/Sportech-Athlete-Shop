@@ -422,7 +422,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       <div onClick={onClose} className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs" />
 
       <div className="min-h-screen px-4 text-center flex items-center justify-center p-4">
-        <div className="inline-block w-full max-w-5xl my-8 text-left align-middle bg-white border border-slate-200 shadow-2xl rounded-xl overflow-hidden relative text-[#111111]">
+        <div className="admin-console font-soria inline-block w-full max-w-5xl my-8 text-left align-middle bg-white border border-slate-200 shadow-2xl rounded-xl overflow-hidden relative text-[#111111]">
           {/* Header */}
           <div className="p-5 border-b border-slate-200/90 bg-white flex items-center justify-between">
             <div>

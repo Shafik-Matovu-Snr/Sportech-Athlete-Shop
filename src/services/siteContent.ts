@@ -21,7 +21,53 @@ export interface HomeValuePillar {
   description: string;
 }
 
+export interface TopBannerDeal {
+  id: string;
+  kicker: string;
+  headline: string;
+  percentageCut: string;
+  actionText: string;
+}
+
+export interface TopBannerContent {
+  isActive: boolean;
+  deals: TopBannerDeal[];
+  hotlineNumber: string;
+  hotlineDisplay: string;
+  actionButtonText: string;
+  partnerTag: string;
+}
+
+export type AdvertTheme = 'vivid_blue' | 'black_blue' | 'athletic_red' | 'monochrome_dark';
+
+export interface HeroAdvertSlide {
+  id: string;
+  theme: AdvertTheme;
+  badgePrefix: string;
+  badgeTag: string;
+  headlineTitle: string;
+  headlineSubtitle: string;
+  scheduleDate: string;
+  scheduleTime: string;
+  productPillText: string;
+  tcsText: string;
+  discoverLinkText: string;
+  sportCategory: string;
+  visualImage: string;
+  visualBadge: string;
+  visualBadgeSubtitle?: string;
+  isActive: boolean;
+}
+
+export interface HeroAdvertsContent {
+  isActive: boolean;
+  autoplaySpeedMs: number;
+  slides: HeroAdvertSlide[];
+}
+
 export interface HomePageContent {
+  topBanner?: TopBannerContent;
+  heroAdverts?: HeroAdvertsContent;
   hero: {
     kicker: string;
     kickerLocation: string;
@@ -109,7 +155,133 @@ export interface SiteContent {
   lastUpdated?: string;
 }
 
+export const DEFAULT_TOP_BANNER: TopBannerContent = {
+  isActive: true,
+  hotlineNumber: '0200804020',
+  hotlineDisplay: '0200 804 020',
+  actionButtonText: 'Shop Deals',
+  partnerTag: 'Verified Athlete Partner · Kampala Lugogo',
+  deals: [
+    {
+      id: 'deal-1',
+      kicker: 'FLASH SALE',
+      headline: 'PRO MATCH GEAR & FOOTBALL BOOTS CUT BY',
+      percentageCut: '35% - 50%',
+      actionText: 'Shop Now',
+    },
+    {
+      id: 'deal-2',
+      kicker: 'NEW DEALS',
+      headline: '2026 OFFICIAL TOURNAMENT BALLS & SPIKES CUT BY',
+      percentageCut: '30% OFF',
+      actionText: 'Grab Deals',
+    },
+    {
+      id: 'deal-3',
+      kicker: 'MEGA DROP',
+      headline: 'BASKETBALL, GYM & MARATHON APPAREL CUT BY',
+      percentageCut: '40% OFF',
+      actionText: 'View Offers',
+    },
+    {
+      id: 'deal-4',
+      kicker: 'LIMITED TIME',
+      headline: 'FREE SAME-DAY KAMPALA DISPATCH ON ORDERS OVER',
+      percentageCut: '200K UGX',
+      actionText: 'Order MoMo',
+    },
+    {
+      id: 'deal-5',
+      kicker: 'GENUINE MATCH',
+      headline: 'CERTIFIED FIFA & IAAF EQUIPMENT WITH WARRANTY',
+      percentageCut: '100% AUTHENTIC',
+      actionText: 'Explore Gear',
+    },
+  ],
+};
+
+export const DEFAULT_HERO_ADVERTS: HeroAdvertsContent = {
+  isActive: true,
+  autoplaySpeedMs: 4000,
+  slides: [
+    {
+      id: 'fifa-matchball',
+      theme: 'vivid_blue',
+      badgePrefix: 'Super Deals',
+      badgeTag: 'LIMITED STOCK',
+      headlineTitle: 'Treasure Hunt',
+      headlineSubtitle: 'Find it & Win it.',
+      scheduleDate: 'Mon. 2nd |',
+      scheduleTime: '3PM FLASH DROP',
+      productPillText: 'Nike Flight FIFA Pro Match Ball | 165K',
+      tcsText: 'T&Cs apply',
+      discoverLinkText: 'Discover',
+      sportCategory: 'football',
+      visualImage: 'https://images.unsplash.com/photo-1579952363873-27f3bade9f55?auto=format&fit=crop&w=1200&q=80',
+      visualBadge: 'FIFA QUALITY PRO',
+      visualBadgeSubtitle: 'Official Match Partner',
+      isActive: true,
+    },
+    {
+      id: 'marathon-vaporfly',
+      theme: 'black_blue',
+      badgePrefix: 'Speed Drop',
+      badgeTag: 'ELITE MARATHON',
+      headlineTitle: 'Podium Speed',
+      headlineSubtitle: 'Break Your Record.',
+      scheduleDate: 'Daily Deal |',
+      scheduleTime: '10AM KAMPALA DROP',
+      productPillText: 'Nike Vaporfly Carbon Marathon Spikes | 320K',
+      tcsText: 'T&Cs apply',
+      discoverLinkText: 'Explore Running',
+      sportCategory: 'running',
+      visualImage: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1200&q=80',
+      visualBadge: 'WORLD ATHLETICS SANCTIONED',
+      visualBadgeSubtitle: 'High-Altitude Tested',
+      isActive: true,
+    },
+    {
+      id: 'fiba-basketball',
+      theme: 'athletic_red',
+      badgePrefix: 'Match Day',
+      badgeTag: 'COURT CHAMPION',
+      headlineTitle: 'Buzzer Beater',
+      headlineSubtitle: 'Court Superiority.',
+      scheduleDate: 'Fri. 6th |',
+      scheduleTime: '5PM MTN DROP',
+      productPillText: 'Molten BG5000 Pro Leather Ball | 185K',
+      tcsText: 'T&Cs apply',
+      discoverLinkText: 'Discover Court',
+      sportCategory: 'basketball',
+      visualImage: 'https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=1200&q=80',
+      visualBadge: 'FIBA APPROVED LEATHER',
+      visualBadgeSubtitle: 'Uganda League Standard',
+      isActive: true,
+    },
+    {
+      id: 'training-kettlebell',
+      theme: 'monochrome_dark',
+      badgePrefix: 'Power Drop',
+      badgeTag: 'CLUB WHOLESALE',
+      headlineTitle: 'Pure Strength',
+      headlineSubtitle: 'Heavyweight Conditioning.',
+      scheduleDate: 'Active Now |',
+      scheduleTime: 'SAVE 40% TODAY',
+      productPillText: 'Competition Cast Iron Kettlebell Set | 145K',
+      tcsText: 'T&Cs apply',
+      discoverLinkText: 'View Strength',
+      sportCategory: 'gym',
+      visualImage: 'https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?auto=format&fit=crop&w=1200&q=80',
+      visualBadge: 'HEAVY-DUTY CERTIFIED',
+      visualBadgeSubtitle: 'Lugogo Gym Standards',
+      isActive: true,
+    },
+  ],
+};
+
 export const DEFAULT_HOME_CONTENT: HomePageContent = {
+  topBanner: DEFAULT_TOP_BANNER,
+  heroAdverts: DEFAULT_HERO_ADVERTS,
   hero: {
     kicker: 'Uganda’s Official Athlete Store',
     kickerLocation: 'Lugogo Sports Hub',
@@ -331,6 +503,20 @@ export const siteContentService = {
           home: {
             ...DEFAULT_HOME_CONTENT,
             ...parsed.home,
+            topBanner: {
+              ...DEFAULT_TOP_BANNER,
+              ...(parsed.home?.topBanner || {}),
+              deals: (parsed.home?.topBanner?.deals && parsed.home.topBanner.deals.length > 0)
+                ? parsed.home.topBanner.deals
+                : DEFAULT_TOP_BANNER.deals,
+            },
+            heroAdverts: {
+              ...DEFAULT_HERO_ADVERTS,
+              ...(parsed.home?.heroAdverts || {}),
+              slides: (parsed.home?.heroAdverts?.slides && parsed.home.heroAdverts.slides.length > 0)
+                ? parsed.home.heroAdverts.slides
+                : DEFAULT_HERO_ADVERTS.slides,
+            },
             hero: { ...DEFAULT_HOME_CONTENT.hero, ...(parsed.home?.hero || {}) },
             disciplinesSection: {
               ...DEFAULT_HOME_CONTENT.disciplinesSection,
@@ -382,9 +568,53 @@ export const siteContentService = {
         const remote = snap.data() as Partial<SiteContent>;
         const current = this.getSiteContent();
         const merged: SiteContent = {
-          home: remote.home ? { ...current.home, ...remote.home } : current.home,
-          about: remote.about ? { ...current.about, ...remote.about } : current.about,
-          contact: remote.contact ? { ...current.contact, ...remote.contact } : current.contact,
+          home: {
+            ...DEFAULT_HOME_CONTENT,
+            ...current.home,
+            ...(remote.home || {}),
+            topBanner: {
+              ...DEFAULT_TOP_BANNER,
+              ...(current.home?.topBanner || {}),
+              ...(remote.home?.topBanner || {}),
+              deals: (remote.home?.topBanner?.deals && remote.home.topBanner.deals.length > 0)
+                ? remote.home.topBanner.deals
+                : (current.home?.topBanner?.deals || DEFAULT_TOP_BANNER.deals),
+            },
+            heroAdverts: {
+              ...DEFAULT_HERO_ADVERTS,
+              ...(current.home?.heroAdverts || {}),
+              ...(remote.home?.heroAdverts || {}),
+              slides: (remote.home?.heroAdverts?.slides && remote.home.heroAdverts.slides.length > 0)
+                ? remote.home.heroAdverts.slides
+                : (current.home?.heroAdverts?.slides || DEFAULT_HERO_ADVERTS.slides),
+            },
+            hero: { ...DEFAULT_HOME_CONTENT.hero, ...(current.home?.hero || {}), ...(remote.home?.hero || {}) },
+            disciplinesSection: {
+              ...DEFAULT_HOME_CONTENT.disciplinesSection,
+              ...(current.home?.disciplinesSection || {}),
+              ...(remote.home?.disciplinesSection || {}),
+              disciplines: (remote.home?.disciplinesSection?.disciplines && remote.home.disciplinesSection.disciplines.length > 0)
+                ? remote.home.disciplinesSection.disciplines
+                : (current.home?.disciplinesSection?.disciplines || DEFAULT_HOME_CONTENT.disciplinesSection.disciplines),
+            },
+            sampleGearSection: {
+              ...DEFAULT_HOME_CONTENT.sampleGearSection,
+              ...(current.home?.sampleGearSection || {}),
+              ...(remote.home?.sampleGearSection || {}),
+            },
+            whyChooseSection: {
+              ...DEFAULT_HOME_CONTENT.whyChooseSection,
+              ...(current.home?.whyChooseSection || {}),
+              ...(remote.home?.whyChooseSection || {}),
+            },
+            supportCallout: {
+              ...DEFAULT_HOME_CONTENT.supportCallout,
+              ...(current.home?.supportCallout || {}),
+              ...(remote.home?.supportCallout || {}),
+            },
+          },
+          about: { ...DEFAULT_ABOUT_CONTENT, ...current.about, ...(remote.about || {}) },
+          contact: { ...DEFAULT_CONTACT_CONTENT, ...current.contact, ...(remote.contact || {}) },
           lastUpdated: remote.lastUpdated || current.lastUpdated,
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));

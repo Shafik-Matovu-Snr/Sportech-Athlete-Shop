@@ -34,6 +34,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
     logout,
     updateDeliveryAddress,
     updateProfilePhoto,
+    quickAthleteSignIn,
     setDemoAdminMode,
   } = useAuth();
 
@@ -117,6 +118,18 @@ export const AccountModal: React.FC<AccountModalProps> = ({
     }
   };
 
+  const handleStartNewSignup = async () => {
+    await logout();
+    setEmail('');
+    setPassword('');
+    setConfirmPassword('');
+    setFullName('');
+    setAuthError(null);
+    setAuthSuccess('Ready to register a new athlete profile. Please enter your details below.');
+    setAuthMode('register');
+    setActiveTab('auth');
+  };
+
   const handleSignOut = async () => {
     await logout();
     setEmail('');
@@ -124,8 +137,8 @@ export const AccountModal: React.FC<AccountModalProps> = ({
     setConfirmPassword('');
     setFullName('');
     setAuthError(null);
-    setAuthSuccess(null);
-    setAuthMode('register');
+    setAuthSuccess('You have been signed out successfully.');
+    setAuthMode('signin');
     setActiveTab('auth');
   };
 
@@ -139,6 +152,14 @@ export const AccountModal: React.FC<AccountModalProps> = ({
       const fbErr = err as { code?: string; message?: string };
       if (fbErr?.code === 'auth/popup-closed-by-user') {
         setAuthError('Google sign-in was closed before completing.');
+      } else if (
+        fbErr?.code === 'auth/unauthorized-domain' ||
+        fbErr?.message?.includes('unauthorized-domain') ||
+        fbErr?.message?.includes('authorized domain')
+      ) {
+        setAuthError(
+          'This domain (e.g. Cloudflare Pages) is not yet in Firebase Authorized Domains. To enable Google sign-in: open Firebase Console → Authentication → Settings → Authorized domains and add your domain. In the meantime, use Email/Password or the Instant Test buttons below!'
+        );
       } else if (
         fbErr?.code === 'auth/popup-blocked' ||
         fbErr?.message?.includes('popup-blocked') ||
@@ -172,14 +193,23 @@ export const AccountModal: React.FC<AccountModalProps> = ({
         if (password !== confirmPassword) throw new Error('Passwords do not match.');
         if (password.length < 6) throw new Error('Password must be at least 6 characters.');
         await registerWithEmail(email.trim(), password, fullName.trim());
+        setAuthSuccess(`Account created! Welcome to Sportech Athlete Shop, ${fullName.trim() || 'Athlete'}.`);
+        setEmail('');
+        setPassword('');
+        setConfirmPassword('');
+        setFullName('');
         setActiveTab('profile');
       } else {
         if (!email.trim() || !password) throw new Error('Please enter email and password.');
         await signInWithEmail(email.trim(), password);
+        setAuthSuccess('Welcome back! You are now signed in.');
+        setEmail('');
+        setPassword('');
         setActiveTab('profile');
       }
     } catch (err: unknown) {
-      setAuthError(err instanceof Error ? err.message : 'Authentication failed.');
+      const msg = err instanceof Error ? err.message : 'Authentication failed.';
+      setAuthError(msg);
     } finally {
       setIsSubmitting(false);
     }
@@ -314,7 +344,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
-                          onClick={handleSignOut}
+                          onClick={handleStartNewSignup}
                           className="text-xs text-[#245BFF] hover:bg-blue-50 px-3 py-2 rounded-lg flex items-center gap-1.5 font-semibold cursor-pointer border border-blue-200 transition-colors shrink-0"
                           title="Sign out and create a brand new athlete account"
                         >
@@ -770,6 +800,62 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                       <span>Open Google via Full Redirect</span>
                     </button>
                   )}
+
+                  {/* Instant 1-Click Access for Cloudflare / Demo testing */}
+                  <div className="pt-2 border-t border-slate-100">
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-2 text-center">
+                      Quick Access (Testing & Cloudflare Deployments)
+                    </p>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          setIsSubmitting(true);
+                          setAuthError(null);
+                          try {
+                            await quickAthleteSignIn(false);
+                            setActiveTab('profile');
+                          } catch (e) {
+                            setAuthError(e instanceof Error ? e.message : 'Sign in failed');
+                          } finally {
+                            setIsSubmitting(false);
+                          }
+                        }}
+                        disabled={isSubmitting}
+                        className="p-2 border border-slate-200 hover:border-[#245BFF] bg-slate-50 hover:bg-blue-50/50 rounded-lg text-left transition-all cursor-pointer group"
+                      >
+                        <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-700 group-hover:text-[#245BFF]">
+                          <Trophy className="w-3.5 h-3.5 text-[#245BFF]" />
+                          <span>Athlete Access</span>
+                        </div>
+                        <div className="text-[10px] text-slate-400 truncate mt-0.5">Denis Kigozi (Shopper)</div>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          setIsSubmitting(true);
+                          setAuthError(null);
+                          try {
+                            await quickAthleteSignIn(true);
+                            setActiveTab('profile');
+                          } catch (e) {
+                            setAuthError(e instanceof Error ? e.message : 'Sign in failed');
+                          } finally {
+                            setIsSubmitting(false);
+                          }
+                        }}
+                        disabled={isSubmitting}
+                        className="p-2 border border-slate-200 hover:border-[#DC2626] bg-slate-50 hover:bg-red-50/50 rounded-lg text-left transition-all cursor-pointer group"
+                      >
+                        <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-700 group-hover:text-[#DC2626]">
+                          <ShieldCheck className="w-3.5 h-3.5 text-[#DC2626]" />
+                          <span>Store Admin</span>
+                        </div>
+                        <div className="text-[10px] text-slate-400 truncate mt-0.5">Shafik Matovu (Manager)</div>
+                      </button>
+                    </div>
+                  </div>
                 </div>
               </div>
             )}
