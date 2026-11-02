@@ -43,3 +43,20 @@ Sportech Athlete Shop is split into two integrated athlete experiences:
 3. **Ugandan Athlete Logistics:**
    * Delivery rates configured for Kampala Central (complimentary above UGX 250,000), Outer Kampala, Wakiso/Entebbe, Jinja, Mbarara, Gulu, and the Kapchorwa High-Altitude Training Camp.
    * Supports Cash on Delivery (inspection on delivery), MTN Mobile Money (*165#), and Airtel Money (*185#).
+
+---
+
+## 3. Cloudflare Pages Automated Deployment
+
+### Option A: Native Git Integration (Recommended - Automatic on Push)
+1. In your **Cloudflare Dashboard**, navigate to **Workers & Pages** → **Pages** → **Create application** → **Connect to Git**.
+2. Select your repository (`sportechathleteshop`).
+3. Configure the build settings:
+   * **Framework preset**: `Vite`
+   * **Build command**: `npm run build`
+   * **Build output directory**: `dist`
+4. Under **Settings** → **Builds & deployments**, confirm that **Automatic deployments** is enabled on your production branch (`main` or `master`).
+5. Every `git push` to your branch will now be automatically picked up and deployed live by Cloudflare within seconds.
+
+### Option B: GitHub Actions Workflow
+A ready-to-run workflow is provided at `.github/workflows/deploy.yml`. Add your Cloudflare API token as `CLOUDFLARE_API_TOKEN` under your GitHub repository's **Settings → Secrets and variables → Actions**.
