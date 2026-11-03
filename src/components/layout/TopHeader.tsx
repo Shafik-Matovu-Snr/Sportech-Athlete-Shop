@@ -21,7 +21,7 @@ import { useAuth } from '../../context/AuthContext';
 import { UserAvatar } from './UserAvatar';
 import { HelpTab } from '../help/HelpCenterView';
 import { ActiveScreen } from './AppSidebar';
-import { siteContentService, ContactUsContent } from '../../services/siteContent';
+import { siteContentService, ContactUsContent, HelpCenterContent, DEFAULT_HELP_CONTENT } from '../../services/siteContent';
 
 interface TopHeaderProps {
   activeScreen: ActiveScreen;
@@ -44,10 +44,13 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   const { user, userProfile } = useAuth();
   const [isHelpDropdownOpen, setIsHelpDropdownOpen] = useState(false);
   const [contactInfo, setContactInfo] = useState<ContactUsContent>(() => siteContentService.getSiteContent().contact);
+  const [helpContent, setHelpContent] = useState<HelpCenterContent>(() => siteContentService.getSiteContent().help || DEFAULT_HELP_CONTENT);
 
   useEffect(() => {
     const handleContentUpdate = () => {
-      setContactInfo(siteContentService.getSiteContent().contact);
+      const current = siteContentService.getSiteContent();
+      setContactInfo(current.contact);
+      setHelpContent(current.help || DEFAULT_HELP_CONTENT);
     };
     window.addEventListener('sportech_site_content_updated', handleContentUpdate);
     return () => window.removeEventListener('sportech_site_content_updated', handleContentUpdate);
@@ -76,62 +79,28 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
     user?.providerData?.find((p) => Boolean(p.displayName))?.displayName ||
     (user?.email ? user.email.split('@')[0] : 'Sign In');
 
-  const HELP_MENU_ITEMS: Array<{ id: HelpTab; title: string; subtitle: string; icon: React.ReactNode }> = [
-    {
-      id: 'order',
-      title: 'Place an Order',
-      subtitle: 'Ordering steps & sizing guide',
-      icon: <ShoppingBag className="w-4 h-4 text-[#245BFF]" />,
-    },
-    {
-      id: 'payment',
-      title: 'Payment Options',
-      subtitle: 'MTN MoMo, Airtel, Cash & Cards',
-      icon: <CreditCard className="w-4 h-4 text-amber-500" />,
-    },
-    {
-      id: 'track',
-      title: 'Track Your Order',
-      subtitle: 'Live Kampala dispatch status',
-      icon: <Truck className="w-4 h-4 text-blue-600" />,
-    },
-    {
-      id: 'returns',
-      title: 'Return and Refund',
-      subtitle: '7-day sizing exchange guarantee',
-      icon: <RotateCcw className="w-4 h-4 text-purple-600" />,
-    },
-    {
-      id: 'warranty',
-      title: 'Warranty',
-      subtitle: '100% genuine certified gear specs',
-      icon: <ShieldCheck className="w-4 h-4 text-emerald-600" />,
-    },
-    {
-      id: 'faqs',
-      title: 'FAQs',
-      subtitle: 'Frequently asked athlete questions',
-      icon: <HelpCircle className="w-4 h-4 text-slate-600" />,
-    },
-    {
-      id: 'live_help',
-      title: 'Live Help',
-      subtitle: 'Instant online equipment support',
-      icon: <Headphones className="w-4 h-4 text-[#245BFF]" />,
-    },
-    {
-      id: 'whatsapp',
-      title: 'WhatsApp',
-      subtitle: `${contactInfo.whatsappDisplay || contactInfo.phone || '+256 WhatsApp'} direct chat`,
-      icon: <MessageCircle className="w-4 h-4 text-emerald-500" />,
-    },
-    {
-      id: 'message',
-      title: 'Send a Message',
-      subtitle: 'Submit an inquiry or club quote',
-      icon: <Mail className="w-4 h-4 text-sky-600" />,
-    },
-  ];
+  const ICON_MAP: Record<string, React.ReactNode> = {
+    order: <ShoppingBag className="w-4 h-4 text-[#245BFF]" />,
+    payment: <CreditCard className="w-4 h-4 text-amber-500" />,
+    track: <Truck className="w-4 h-4 text-blue-600" />,
+    returns: <RotateCcw className="w-4 h-4 text-purple-600" />,
+    warranty: <ShieldCheck className="w-4 h-4 text-emerald-600" />,
+    faqs: <HelpCircle className="w-4 h-4 text-slate-600" />,
+    live_help: <Headphones className="w-4 h-4 text-[#245BFF]" />,
+    whatsapp: <MessageCircle className="w-4 h-4 text-emerald-500" />,
+    message: <Mail className="w-4 h-4 text-sky-600" />,
+  };
+
+  const dynamicMenuItems = (helpContent.menuItems || DEFAULT_HELP_CONTENT.menuItems)
+    .filter((it) => it.isActive !== false)
+    .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0))
+    .map((it) => ({
+      id: it.id as HelpTab,
+      title: it.title,
+      subtitle: it.subtitle,
+      badge: it.badge,
+      icon: ICON_MAP[it.id] || <HelpCircle className="w-4 h-4 text-slate-600" />,
+    }));
 
   return (
     <header className="sticky top-0 z-30 bg-[#FFFFFF] border-b border-slate-200/90 px-3 sm:px-4 lg:px-6 py-1.5 sm:py-2 flex items-center justify-between gap-3 min-h-[48px] sm:min-h-[52px]">
@@ -265,7 +234,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
               </div>
 
               <div className="grid grid-cols-1 divide-y divide-slate-100/80 max-h-[460px] overflow-y-auto">
-                {HELP_MENU_ITEMS.map((item) => (
+                {dynamicMenuItems.map((item) => (
                   <button
                     key={item.id}
                     onClick={() => handleHelpItemClick(item.id)}
@@ -275,15 +244,15 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                       {item.icon}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <div className="font-casta text-xs font-bold text-slate-900 group-hover:text-[#245BFF] transition-colors flex items-center gap-1.5">
+                      <div className="text-xs font-bold text-slate-900 group-hover:text-[#245BFF] transition-colors flex items-center gap-1.5">
                         <span>{item.title}</span>
-                        {item.id === 'whatsapp' && (
-                          <span className="font-gavency text-[10px] bg-emerald-100 text-emerald-800 font-bold px-1.5 py-0.2 rounded">
-                            Fastest
+                        {item.badge && (
+                          <span className="text-[10px] bg-blue-100 text-[#245BFF] font-bold px-1.5 py-0.2 rounded-full">
+                            {item.badge}
                           </span>
                         )}
                       </div>
-                      <div className="font-gavency text-[11px] text-slate-500 truncate mt-0.5">
+                      <div className="text-[11px] text-slate-500 truncate mt-0.5">
                         {item.subtitle}
                       </div>
                     </div>

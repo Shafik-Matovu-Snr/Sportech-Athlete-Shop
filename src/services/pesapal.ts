@@ -1,13 +1,17 @@
-import { OrderItemSnapshot } from '../types';
+/**
+ * PesaPal API 3.0 Client Service
+ * Interacts with the backend proxy routes to initiate hosted checkout,
+ * poll authoritative transaction status, and register IPN webhooks.
+ */
 
 export interface PesaPalServerConfig {
   enabled: boolean;
   environment: 'sandbox' | 'production';
   credentialsConfigured: boolean;
   ipnConfigured: boolean;
-  ipnId: string;
-  ipnUrl: string;
-  callbackUrl: string;
+  ipnId?: string;
+  ipnUrl?: string;
+  callbackUrl?: string;
   currency: string;
   supportedNetworks: string[];
 }
@@ -15,16 +19,24 @@ export interface PesaPalServerConfig {
 export interface PesaPalOrderSubmissionParams {
   orderNumber: string;
   totalAmount: number;
-  deliveryFee: number;
+  currency?: string;
+  deliveryFee?: number;
   customerName: string;
   customerEmail: string;
   customerPhone: string;
   deliveryAddress: string;
   district: string;
-  fulfillmentType?: 'delivery' | 'pickup';
+  fulfillmentType: 'delivery' | 'pickup';
   pickupLocationId?: string;
   customerId?: string;
-  items: OrderItemSnapshot[];
+  items: Array<{
+    productId: string;
+    productName: string;
+    quantity: number;
+    unitPrice: number;
+    subtotal?: number;
+    [key: string]: any;
+  }>;
 }
 
 export interface PesaPalSubmissionResult {
@@ -39,7 +51,7 @@ export interface PesaPalSubmissionResult {
 
 export interface PesaPalStatusResult {
   success: boolean;
-  paymentStatus: 'paid' | 'failed' | 'pending_payment' | 'cancelled';
+  paymentStatus: 'pending_payment' | 'paid' | 'failed' | 'cancelled';
   statusDescription: string;
   statusCode?: number;
   confirmationCode?: string;
@@ -50,70 +62,41 @@ export interface PesaPalStatusResult {
   error?: string;
 }
 
+async function safeParseJson<T = any>(response: Response): Promise<T | null> {
+  try {
+    const text = await response.text();
+    return text ? (JSON.parse(text) as T) : null;
+  } catch {
+    return null;
+  }
+}
+
 export const pesapalService = {
   /**
-   * Fetch current PesaPal public configuration and health status from backend
+   * Fetch current PesaPal public configuration and health status from backend (paused for maintenance)
    */
   async getConfig(): Promise<PesaPalServerConfig> {
-    try {
-      const response = await fetch('/api/pesapal/config');
-      if (!response.ok) {
-        throw new Error(`Failed to fetch PesaPal config (status ${response.status})`);
-      }
-      return await response.json();
-    } catch (err) {
-      console.warn('[PesaPal Service] Could not fetch server config:', err);
-      return {
-        enabled: true,
-        environment: 'sandbox',
-        credentialsConfigured: false,
-        ipnConfigured: false,
-        ipnId: '',
-        ipnUrl: `${window.location.origin}/api/pesapal/ipn`,
-        callbackUrl: `${window.location.origin}/api/pesapal/callback`,
-        currency: 'UGX',
-        supportedNetworks: ['MTN Mobile Money', 'Airtel Money'],
-      };
-    }
+    return {
+      enabled: false,
+      environment: 'sandbox',
+      credentialsConfigured: false,
+      ipnConfigured: false,
+      ipnId: '',
+      ipnUrl: `${typeof window !== 'undefined' ? window.location.origin : ''}/api/pesapal/ipn`,
+      callbackUrl: `${typeof window !== 'undefined' ? window.location.origin : ''}/api/pesapal/callback`,
+      currency: 'UGX',
+      supportedNetworks: ['MTN Mobile Money', 'Airtel Money'],
+    };
   },
 
   /**
-   * Submit an order to PesaPal API 3.0 via the secure server proxy
+   * Submit an order to PesaPal API 3.0 via the secure server proxy (paused)
    */
-  async submitOrder(params: PesaPalOrderSubmissionParams): Promise<PesaPalSubmissionResult> {
-    try {
-      const response = await fetch('/api/pesapal/submit-order', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-        },
-        body: JSON.stringify(params),
-      });
-
-      const data = await response.json();
-      if (!response.ok || !data.success) {
-        return {
-          success: false,
-          error: data.error || data.message || `Order submission failed (Status ${response.status})`,
-        };
-      }
-
-      return {
-        success: true,
-        redirectUrl: data.redirectUrl,
-        orderTrackingId: data.orderTrackingId,
-        merchantReference: data.merchantReference,
-        amount: data.amount,
-        currency: data.currency,
-      };
-    } catch (err: unknown) {
-      console.error('[PesaPal Service] Order submission request failed:', err);
-      return {
-        success: false,
-        error: err instanceof Error ? err.message : 'Network error communicating with PesaPal payment gateway',
-      };
-    }
+  async submitOrder(_params: PesaPalOrderSubmissionParams): Promise<PesaPalSubmissionResult> {
+    return {
+      success: false,
+      error: 'PesaPal gateway is temporarily paused. Please use Option 1 (Merchant Till Code) to complete your order.',
+    };
   },
 
   /**
@@ -133,13 +116,13 @@ export const pesapalService = {
         },
       });
 
-      const data = await response.json();
-      if (!response.ok || !data.success) {
+      const data = await safeParseJson<any>(response);
+      if (!response.ok || !data?.success) {
         return {
           success: false,
           paymentStatus: 'pending_payment',
-          statusDescription: data.error || 'Pending verification',
-          error: data.error,
+          statusDescription: data?.error || 'Pending verification',
+          error: data?.error,
         };
       }
 
@@ -184,8 +167,13 @@ export const pesapalService = {
         body: JSON.stringify({ consumerKey, consumerSecret, customUrl, environment }),
       });
 
-      const data = await response.json();
-      return data;
+      const data = await safeParseJson<any>(response);
+      return (
+        data || {
+          success: false,
+          error: `Server responded with status ${response.status}`,
+        }
+      );
     } catch (err: unknown) {
       return {
         success: false,
@@ -212,8 +200,13 @@ export const pesapalService = {
         body: JSON.stringify({ consumerKey, consumerSecret, environment }),
       });
 
-      const data = await response.json();
-      return data;
+      const data = await safeParseJson<any>(response);
+      return (
+        data || {
+          success: false,
+          error: `Server responded with status ${response.status}`,
+        }
+      );
     } catch (err: unknown) {
       return {
         success: false,
@@ -240,8 +233,13 @@ export const pesapalService = {
         body: JSON.stringify({ consumerKey, consumerSecret, environment }),
       });
 
-      const data = await response.json();
-      return data;
+      const data = await safeParseJson<any>(response);
+      return (
+        data || {
+          success: false,
+          error: `Server responded with status ${response.status}`,
+        }
+      );
     } catch (err: unknown) {
       return {
         success: false,
@@ -268,8 +266,13 @@ export const pesapalService = {
         body: JSON.stringify({ consumerKey, consumerSecret, environment }),
       });
 
-      const data = await response.json();
-      return data;
+      const data = await safeParseJson<any>(response);
+      return (
+        data || {
+          success: false,
+          error: `Server responded with status ${response.status}`,
+        }
+      );
     } catch (err: unknown) {
       return {
         success: false,

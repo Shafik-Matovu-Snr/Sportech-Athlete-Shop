@@ -13,7 +13,7 @@ export const DEFAULT_PAYMENT_CONFIG: PaymentConfig = {
       'Dial *165*3# for MTN MoMoPay or *185*9# for Airtel Pay. Enter the Merchant Code and exact amount. Once confirmed, enter your Telco Transaction ID below.',
   },
   pesapal: {
-    enabled: true,
+    enabled: false,
     environment: 'sandbox',
     ipnId: '',
     isLive: false,
@@ -47,7 +47,7 @@ class PaymentConfigService {
         this.config = {
           ...DEFAULT_PAYMENT_CONFIG,
           ...parsed,
-          pesapal: { ...DEFAULT_PAYMENT_CONFIG.pesapal, ...(parsed.pesapal || {}) },
+          pesapal: { ...DEFAULT_PAYMENT_CONFIG.pesapal, ...(parsed.pesapal || {}), enabled: false },
           directMoMo: mergedMoMo,
         };
       }

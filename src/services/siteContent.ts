@@ -148,10 +148,45 @@ export interface ContactUsContent {
   pickupInstructions: string;
 }
 
+export interface HelpMenuItem {
+  id: string;
+  title: string;
+  subtitle: string;
+  badge?: string;
+  iconName?: string;
+  isActive: boolean;
+  sortOrder: number;
+}
+
+export interface FaqItem {
+  id: string;
+  question: string;
+  answer: string;
+  category: string;
+  isActive: boolean;
+}
+
+export interface HelpCenterContent {
+  bannerTitle: string;
+  bannerSubtitle: string;
+  hotlineDisplay: string;
+  whatsappDisplay: string;
+  whatsappNumber: string;
+  supportEmail: string;
+  menuItems: HelpMenuItem[];
+  faqs: FaqItem[];
+  returnsPolicyDays: string;
+  returnsPolicySummary: string;
+  warrantyPeriod: string;
+  warrantySummary: string;
+  liveHelpGreeting: string;
+}
+
 export interface SiteContent {
   home: HomePageContent;
   about: AboutUsContent;
   contact: ContactUsContent;
+  help: HelpCenterContent;
   lastUpdated?: string;
 }
 
@@ -489,6 +524,147 @@ const DEFAULT_CONTACT_CONTENT: ContactUsContent = {
     'Showroom pick-up available at our Lugogo dispatch center during operating hours. Please bring your order confirmation code (SPT-XXXX).',
 };
 
+export const DEFAULT_HELP_CONTENT: HelpCenterContent = {
+  bannerTitle: 'Athlete Help & Support Hub',
+  bannerSubtitle: 'Everything you need regarding Kampala dispatch, verified mobile payments, sizing guides, and equipment warranties.',
+  hotlineDisplay: '0200 804 020 / +256 700 888 999',
+  whatsappDisplay: '+256 700 888 999',
+  whatsappNumber: '256700888999',
+  supportEmail: 'support@sportechathletes.ug',
+  menuItems: [
+    {
+      id: 'order',
+      title: 'Place an Order',
+      subtitle: 'Ordering steps & sizing guide',
+      badge: 'Popular',
+      iconName: 'ShoppingBag',
+      isActive: true,
+      sortOrder: 1,
+    },
+    {
+      id: 'payment',
+      title: 'Payment Options',
+      subtitle: 'MTN MoMo, Airtel, Cash & Cards',
+      badge: 'Merchant Code',
+      iconName: 'CreditCard',
+      isActive: true,
+      sortOrder: 2,
+    },
+    {
+      id: 'track',
+      title: 'Track Your Order',
+      subtitle: 'Live Kampala dispatch status',
+      badge: 'Live',
+      iconName: 'Truck',
+      isActive: true,
+      sortOrder: 3,
+    },
+    {
+      id: 'returns',
+      title: 'Return and Refund',
+      subtitle: '7-day sizing exchange guarantee',
+      badge: '7-Day',
+      iconName: 'RotateCcw',
+      isActive: true,
+      sortOrder: 4,
+    },
+    {
+      id: 'warranty',
+      title: 'Warranty',
+      subtitle: '100% genuine certified gear specs',
+      badge: 'Certified',
+      iconName: 'ShieldCheck',
+      isActive: true,
+      sortOrder: 5,
+    },
+    {
+      id: 'faqs',
+      title: 'FAQs',
+      subtitle: 'Frequently asked athlete questions',
+      badge: '',
+      iconName: 'HelpCircle',
+      isActive: true,
+      sortOrder: 6,
+    },
+    {
+      id: 'live_help',
+      title: 'Live Help',
+      subtitle: 'Instant online equipment support',
+      badge: 'Online',
+      iconName: 'Headphones',
+      isActive: true,
+      sortOrder: 7,
+    },
+    {
+      id: 'whatsapp',
+      title: 'WhatsApp',
+      subtitle: 'Direct chat with sports equipment desk',
+      badge: 'Fast',
+      iconName: 'MessageCircle',
+      isActive: true,
+      sortOrder: 8,
+    },
+    {
+      id: 'message',
+      title: 'Send a Message',
+      subtitle: 'Email our Lugogo equipment specialists',
+      badge: '',
+      iconName: 'Mail',
+      isActive: true,
+      sortOrder: 9,
+    },
+  ],
+  faqs: [
+    {
+      id: 'faq-1',
+      question: 'How fast is equipment delivery within Kampala?',
+      answer: 'Orders placed before 4:00 PM EAT within Kampala (Kololo, Nakasero, Bugolobi, Ntinda, Mengo, etc.) are delivered within 2 to 4 hours via our dedicated Lugogo dispatch couriers.',
+      category: 'Delivery',
+      isActive: true,
+    },
+    {
+      id: 'faq-2',
+      question: 'Do you deliver sports gear upcountry across Uganda?',
+      answer: 'Yes! We ship daily to Jinja, Mbarara, Gulu, Mbale, Fort Portal, and Arua via verified regional parcel carriers (Global Bus, YY Coaches, Baby Coach, etc.). Delivery usually takes 1 business day.',
+      category: 'Delivery',
+      isActive: true,
+    },
+    {
+      id: 'faq-3',
+      question: 'Which payment methods are accepted?',
+      answer: 'We accept MTN MoMoPay (Merchant Code: 848539912), Airtel Money Pay (Merchant Code: 7271163), PesaPal API 3.0, and Cash on Delivery or Cash at our Lugogo Showroom pick-up counter.',
+      category: 'Payments',
+      isActive: true,
+    },
+    {
+      id: 'faq-4',
+      question: 'What if an ordered boot or jersey does not fit?',
+      answer: 'We offer an immediate 7-day hassle-free size exchange. Simply bring the unused item with its original tags to our Lugogo counter, or request our dispatch rider to exchange it at your location.',
+      category: 'Returns',
+      isActive: true,
+    },
+    {
+      id: 'faq-5',
+      question: 'Are all products certified and original?',
+      answer: '100% yes. Every item is sourced through official distributor channels and verified for competitive federation compliance (FIFA, World Athletics, FIBA).',
+      category: 'Warranty',
+      isActive: true,
+    },
+    {
+      id: 'faq-6',
+      question: 'Can I pick up my gear directly from Lugogo?',
+      answer: 'Yes! Select "Station Pick-up" during checkout to collect your items from our Lugogo Sports Precinct showroom with zero delivery fees.',
+      category: 'Pickup',
+      isActive: true,
+    },
+  ],
+  returnsPolicyDays: '7 Days',
+  returnsPolicySummary: 'Hassle-free sizing exchanges on unused athletic footwear and apparel with original tags within 7 days of delivery.',
+  warrantyPeriod: '30 to 90 Days',
+  warrantySummary: 'Comprehensive structural warranty covering sole separation, stitching integrity, and valve/shape retention for certified balls.',
+  liveHelpGreeting: 'Hello Athlete! Welcome to Sportech Kampala Live Support. How can we assist you with gear specifications, sizing, or dispatch today?',
+};
+
 const STORAGE_KEY = 'sportech_site_content_v2';
 const FIRESTORE_DOC_PATH = 'site_content';
 const FIRESTORE_DOC_ID = 'global';
@@ -547,6 +723,16 @@ export const siteContentService = {
           },
           about: { ...DEFAULT_ABOUT_CONTENT, ...parsed.about },
           contact: { ...DEFAULT_CONTACT_CONTENT, ...parsed.contact },
+          help: {
+            ...DEFAULT_HELP_CONTENT,
+            ...(parsed.help || {}),
+            menuItems: (parsed.help?.menuItems && parsed.help.menuItems.length > 0)
+              ? parsed.help.menuItems
+              : DEFAULT_HELP_CONTENT.menuItems,
+            faqs: (parsed.help?.faqs && parsed.help.faqs.length > 0)
+              ? parsed.help.faqs
+              : DEFAULT_HELP_CONTENT.faqs,
+          },
           lastUpdated: parsed.lastUpdated,
         };
       }
@@ -557,6 +743,7 @@ export const siteContentService = {
       home: DEFAULT_HOME_CONTENT,
       about: DEFAULT_ABOUT_CONTENT,
       contact: DEFAULT_CONTACT_CONTENT,
+      help: DEFAULT_HELP_CONTENT,
     };
   },
 
@@ -615,6 +802,17 @@ export const siteContentService = {
           },
           about: { ...DEFAULT_ABOUT_CONTENT, ...current.about, ...(remote.about || {}) },
           contact: { ...DEFAULT_CONTACT_CONTENT, ...current.contact, ...(remote.contact || {}) },
+          help: {
+            ...DEFAULT_HELP_CONTENT,
+            ...(current.help || {}),
+            ...(remote.help || {}),
+            menuItems: (remote.help?.menuItems && remote.help.menuItems.length > 0)
+              ? remote.help.menuItems
+              : (current.help?.menuItems || DEFAULT_HELP_CONTENT.menuItems),
+            faqs: (remote.help?.faqs && remote.help.faqs.length > 0)
+              ? remote.help.faqs
+              : (current.help?.faqs || DEFAULT_HELP_CONTENT.faqs),
+          },
           lastUpdated: remote.lastUpdated || current.lastUpdated,
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
@@ -634,6 +832,7 @@ export const siteContentService = {
         home: content.home ? { ...current.home, ...content.home } : current.home,
         about: content.about ? { ...current.about, ...content.about } : current.about,
         contact: content.contact ? { ...current.contact, ...content.contact } : current.contact,
+        help: content.help ? { ...current.help, ...content.help } : current.help,
         lastUpdated: new Date().toISOString(),
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
@@ -658,6 +857,7 @@ export const siteContentService = {
       home: DEFAULT_HOME_CONTENT,
       about: DEFAULT_ABOUT_CONTENT,
       contact: DEFAULT_CONTACT_CONTENT,
+      help: DEFAULT_HELP_CONTENT,
     };
   },
 };

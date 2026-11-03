@@ -522,31 +522,28 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                   </div>
                 )}
 
-                {/* Admin Management Toggle */}
-                <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-2">
-                    <Shield className="w-4 h-4 text-[#245BFF]" />
-                    <span className="font-semibold text-slate-700">Admin Privileges:</span>
-                    <span className="text-slate-500">{isAdmin ? 'Active' : 'Disabled'}</span>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={() => setDemoAdminMode(!isAdmin)}
-                      className="px-3 py-1.5 btn-secondary text-xs rounded-lg cursor-pointer"
-                    >
-                      {isAdmin ? 'Revoke Admin' : 'Enable Admin'}
-                    </button>
-                    {isAdmin && (
+                {/* Admin Console Launcher - Only displayed when authenticated user has verified admin rights */}
+                {isAdmin && (
+                  <div className="pt-3 border-t border-slate-100">
+                    <div className="p-3 bg-blue-50/70 rounded-xl border border-blue-200/80 flex items-center justify-between">
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-8 h-8 rounded-lg bg-[#245BFF] text-white flex items-center justify-center shrink-0 shadow-xs">
+                          <ShieldCheck className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <div className="text-xs font-bold text-slate-900">Verified Administrator</div>
+                          <div className="text-[10px] text-slate-500">Access products, inventory, orders &amp; staff settings</div>
+                        </div>
+                      </div>
                       <button
                         onClick={onOpenAdmin}
-                        className="px-3 py-1.5 btn-vivid-blue text-xs rounded-lg cursor-pointer"
+                        className="px-3 py-1.5 btn-vivid-blue text-xs font-bold rounded-lg cursor-pointer shadow-xs hover:shadow-sm"
                       >
                         Open Console
                       </button>
-                    )}
+                    </div>
                   </div>
-                </div>
+                )}
               </div>
             )}
 
@@ -801,60 +798,31 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                     </button>
                   )}
 
-                  {/* Instant 1-Click Access for Cloudflare / Demo testing */}
+                  {/* Instant Athlete Access for quick testing */}
                   <div className="pt-2 border-t border-slate-100">
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-2 text-center">
-                      Quick Access (Testing & Cloudflare Deployments)
-                    </p>
-                    <div className="grid grid-cols-2 gap-2">
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          setIsSubmitting(true);
-                          setAuthError(null);
-                          try {
-                            await quickAthleteSignIn(false);
-                            setActiveTab('profile');
-                          } catch (e) {
-                            setAuthError(e instanceof Error ? e.message : 'Sign in failed');
-                          } finally {
-                            setIsSubmitting(false);
-                          }
-                        }}
-                        disabled={isSubmitting}
-                        className="p-2 border border-slate-200 hover:border-[#245BFF] bg-slate-50 hover:bg-blue-50/50 rounded-lg text-left transition-all cursor-pointer group"
-                      >
-                        <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-700 group-hover:text-[#245BFF]">
-                          <Trophy className="w-3.5 h-3.5 text-[#245BFF]" />
-                          <span>Athlete Access</span>
-                        </div>
-                        <div className="text-[10px] text-slate-400 truncate mt-0.5">Denis Kigozi (Shopper)</div>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          setIsSubmitting(true);
-                          setAuthError(null);
-                          try {
-                            await quickAthleteSignIn(true);
-                            setActiveTab('profile');
-                          } catch (e) {
-                            setAuthError(e instanceof Error ? e.message : 'Sign in failed');
-                          } finally {
-                            setIsSubmitting(false);
-                          }
-                        }}
-                        disabled={isSubmitting}
-                        className="p-2 border border-slate-200 hover:border-[#DC2626] bg-slate-50 hover:bg-red-50/50 rounded-lg text-left transition-all cursor-pointer group"
-                      >
-                        <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-700 group-hover:text-[#DC2626]">
-                          <ShieldCheck className="w-3.5 h-3.5 text-[#DC2626]" />
-                          <span>Store Admin</span>
-                        </div>
-                        <div className="text-[10px] text-slate-400 truncate mt-0.5">Shafik Matovu (Manager)</div>
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        setIsSubmitting(true);
+                        setAuthError(null);
+                        try {
+                          await quickAthleteSignIn(false);
+                          setActiveTab('profile');
+                        } catch (e) {
+                          setAuthError(e instanceof Error ? e.message : 'Sign in failed');
+                        } finally {
+                          setIsSubmitting(false);
+                        }
+                      }}
+                      disabled={isSubmitting}
+                      className="w-full p-2.5 border border-slate-200 hover:border-[#245BFF] bg-slate-50 hover:bg-blue-50/50 rounded-lg text-left transition-all cursor-pointer group flex items-center justify-between"
+                    >
+                      <div className="flex items-center gap-2 text-xs font-bold text-slate-700 group-hover:text-[#245BFF]">
+                        <Trophy className="w-4 h-4 text-[#245BFF]" />
+                        <span>Instant Athlete Demo Access</span>
+                      </div>
+                      <span className="text-[10px] text-slate-400">Denis Kigozi (Shopper)</span>
+                    </button>
                   </div>
                 </div>
               </div>

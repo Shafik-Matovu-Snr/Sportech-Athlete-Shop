@@ -734,52 +734,50 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 </p>
               </div>
 
-              {/* PAYMENT OPTION 2: PESAPAL API 3.0 */}
-              <div
-                onClick={() => setPaymentOption('option2_pesapal')}
-                className={`p-4 rounded-2xl border cursor-pointer transition-all ${
-                  paymentOption === 'option2_pesapal'
-                    ? 'border-[#245BFF] bg-blue-50/50 shadow-xs ring-2 ring-[#245BFF]/30'
-                    : 'border-slate-200 bg-white hover:border-slate-300'
-                }`}
-              >
-                <div className="flex items-center justify-between mb-1.5">
-                  <div className="flex items-center gap-2">
-                    <span className="font-bold text-xs text-slate-900 flex items-center gap-1.5">
-                      <Sparkles className="w-4 h-4 text-[#245BFF]" />
-                      <span>Option 2: PesaPal API 3.0 (Automated Online Gateway)</span>
-                    </span>
-                    <span className="text-[9px] font-bold bg-[#245BFF] text-white px-1.5 py-0.5 rounded">
-                      ONLINE CHECKOUT
+              {/* PAYMENT OPTION 2: PESAPAL API 3.0 (PAUSED / DISABLED FOR NOW) */}
+              {paymentConfig.pesapal?.enabled ? (
+                <div
+                  onClick={() => setPaymentOption('option2_pesapal')}
+                  className={`p-4 rounded-2xl border cursor-pointer transition-all ${
+                    paymentOption === 'option2_pesapal'
+                      ? 'border-[#245BFF] bg-blue-50/50 shadow-xs ring-2 ring-[#245BFF]/30'
+                      : 'border-slate-200 bg-white hover:border-slate-300'
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-1.5">
+                    <div className="flex items-center gap-2">
+                      <span className="font-bold text-xs text-slate-900 flex items-center gap-1.5">
+                        <Sparkles className="w-4 h-4 text-[#245BFF]" />
+                        <span>Option 2: PesaPal API 3.0 (Automated Online Gateway)</span>
+                      </span>
+                      <span className="text-[9px] font-bold bg-[#245BFF] text-white px-1.5 py-0.5 rounded">
+                        ONLINE CHECKOUT
+                      </span>
+                    </div>
+                    <span className="text-[10px] font-bold text-slate-600">
+                      MTN &amp; Airtel MoMo
                     </span>
                   </div>
-                  <span className="text-[10px] font-bold text-slate-600">
-                    MTN &amp; Airtel MoMo
+                  <p className="text-[11px] text-slate-500 leading-relaxed">
+                    Redirects to PesaPal's official hosted checkout to pay via MTN Mobile Money or Airtel Money with automated transaction verification and instant IPN receipt.
+                  </p>
+                </div>
+              ) : (
+                <div className="p-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/80 text-slate-500 text-xs flex items-center justify-between">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-7 h-7 rounded-lg bg-slate-200 flex items-center justify-center text-slate-400">
+                      <Sparkles className="w-3.5 h-3.5" />
+                    </div>
+                    <div>
+                      <span className="font-bold text-slate-700 block text-xs">Option 2: Automated Gateway (PesaPal / Card)</span>
+                      <span className="text-[11px] text-slate-400">Temporarily paused for system upgrade. Please use Option 1 Direct Merchant Code.</span>
+                    </div>
+                  </div>
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-600">
+                    Paused
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-500 leading-relaxed">
-                  Redirects to PesaPal's official hosted checkout to pay via MTN Mobile Money or Airtel Money with automated transaction verification and instant IPN receipt.
-                </p>
-                {pesapalServerConfig && (
-                  <div className="mt-2 flex items-center gap-2 text-[10px] text-slate-600">
-                    <span
-                      className={`px-1.5 py-0.5 rounded font-bold uppercase ${
-                        pesapalServerConfig.environment === 'production'
-                          ? 'bg-emerald-100 text-emerald-800'
-                          : 'bg-blue-100 text-blue-800'
-                      }`}
-                    >
-                      {pesapalServerConfig.environment} environment
-                    </span>
-                    {!pesapalServerConfig.credentialsConfigured && (
-                      <span className="text-amber-700 font-semibold flex items-center gap-1">
-                        <Info className="w-3 h-3" />
-                        Sandbox credentials pending in server secrets
-                      </span>
-                    )}
-                  </div>
-                )}
-              </div>
+              )}
             </div>
 
             {/* DETAILS FOR OPTION 1: MERCHANT CODE */}

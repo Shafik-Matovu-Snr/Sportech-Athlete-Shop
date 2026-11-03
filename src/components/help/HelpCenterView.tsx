@@ -21,7 +21,7 @@ import {
   Copy,
   Check,
 } from 'lucide-react';
-import { siteContentService } from '../../services/siteContent';
+import { siteContentService, HelpCenterContent, DEFAULT_HELP_CONTENT } from '../../services/siteContent';
 
 export type HelpTab =
   | 'order'
@@ -47,14 +47,18 @@ export const HelpCenterView: React.FC<HelpCenterViewProps> = ({
 }) => {
   const [activeTab, setActiveTab] = useState<HelpTab>(initialTab);
   const [contactContent, setContactContent] = useState(() => siteContentService.getSiteContent().contact);
+  const [helpContent, setHelpContent] = useState<HelpCenterContent>(() => siteContentService.getSiteContent().help || DEFAULT_HELP_CONTENT);
 
   useEffect(() => {
     const handleUpdate = () => {
-      setContactContent(siteContentService.getSiteContent().contact);
+      const current = siteContentService.getSiteContent();
+      setContactContent(current.contact);
+      setHelpContent(current.help || DEFAULT_HELP_CONTENT);
     };
     window.addEventListener('sportech_site_content_updated', handleUpdate);
     siteContentService.syncFromFirestore().then((c) => {
       if (c && c.contact) setContactContent(c.contact);
+      if (c && c.help) setHelpContent(c.help);
     }).catch(() => {});
     return () => window.removeEventListener('sportech_site_content_updated', handleUpdate);
   }, []);
@@ -82,18 +86,30 @@ export const HelpCenterView: React.FC<HelpCenterViewProps> = ({
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [faqSearch, setFaqSearch] = useState('');
 
-  // Tab definitions
-  const HELP_TABS: Array<{ id: HelpTab; label: string; icon: React.ReactNode }> = [
-    { id: 'order', label: 'Place an Order', icon: <ShoppingBag className="w-4 h-4" /> },
-    { id: 'payment', label: 'Payment Options', icon: <CreditCard className="w-4 h-4" /> },
-    { id: 'track', label: 'Track Your Order', icon: <Truck className="w-4 h-4" /> },
-    { id: 'returns', label: 'Return & Refund', icon: <RotateCcw className="w-4 h-4" /> },
-    { id: 'warranty', label: 'Warranty Policy', icon: <ShieldCheck className="w-4 h-4" /> },
-    { id: 'faqs', label: 'FAQs', icon: <HelpCircle className="w-4 h-4" /> },
-    { id: 'live_help', label: 'Live Help', icon: <Headphones className="w-4 h-4" /> },
-    { id: 'whatsapp', label: 'WhatsApp', icon: <MessageCircle className="w-4 h-4 text-emerald-500" /> },
-    { id: 'message', label: 'Send a Message', icon: <Mail className="w-4 h-4" /> },
-  ];
+  // Dynamic Tab definitions from Help CMS
+  const ICON_MAP: Record<string, React.ReactNode> = {
+    order: <ShoppingBag className="w-4 h-4" />,
+    payment: <CreditCard className="w-4 h-4" />,
+    track: <Truck className="w-4 h-4" />,
+    returns: <RotateCcw className="w-4 h-4" />,
+    warranty: <ShieldCheck className="w-4 h-4" />,
+    faqs: <HelpCircle className="w-4 h-4" />,
+    live_help: <Headphones className="w-4 h-4" />,
+    whatsapp: <MessageCircle className="w-4 h-4 text-emerald-500" />,
+    message: <Mail className="w-4 h-4" />,
+  };
+
+  const HELP_TABS: Array<{ id: HelpTab; label: string; icon: React.ReactNode; badge?: string }> = (
+    helpContent.menuItems || DEFAULT_HELP_CONTENT.menuItems
+  )
+    .filter((it) => it.isActive !== false)
+    .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0))
+    .map((it) => ({
+      id: it.id as HelpTab,
+      label: it.title,
+      icon: ICON_MAP[it.id] || <HelpCircle className="w-4 h-4" />,
+      badge: it.badge,
+    }));
 
   const handleTrackSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -142,37 +158,16 @@ export const HelpCenterView: React.FC<HelpCenterViewProps> = ({
     }, 600);
   };
 
-  const FAQS = [
-    {
-      q: 'How fast is equipment delivery within Kampala?',
-      a: 'Orders placed before 4:00 PM EAT within Kampala (Kololo, Nakasero, Bugolobi, Ntinda, Mengo, etc.) are delivered within 2 to 4 hours via our dedicated Lugogo dispatch couriers.',
-    },
-    {
-      q: 'Do you deliver sports gear upcountry across Uganda?',
-      a: 'Yes! We ship daily to Jinja, Mbarara, Gulu, Mbale, Fort Portal, and Arua via verified regional parcel carriers (Global Bus, YY Coaches, Baby Coach, etc.). Delivery usually takes 1 business day.',
-    },
-    {
-      q: 'Which payment methods are accepted?',
-      a: 'We accept MTN Mobile Money (Merchant Code: 700888), Airtel Money (Paybill: 888999), Visa/Mastercard, and Cash on Delivery or Cash at our Lugogo Showroom pick-up counter.',
-    },
-    {
-      q: 'What if an ordered boot or jersey does not fit?',
-      a: 'We offer an immediate 7-day hassle-free size exchange. Simply bring the unused item with its original tags to our Lugogo counter, or request our dispatch rider to exchange it at your location.',
-    },
-    {
-      q: 'Are all balls and competition gear certified authentic?',
-      a: '100% yes. Sportech supplies exclusively genuine, original brand gear with manufacturer serials and international federation compliances (FIFA Quality, FIBA Approved, World Athletics specs).',
-    },
-    {
-      q: 'Can sports clubs, schools, and academies get bulk discounts?',
-      a: 'Yes. We provide institutional pricing, customized team kit printing, and seasonal equipment reserves. Select "Send a Message" or contact our wholesale desk via WhatsApp.',
-    },
-  ];
+  const faqsList = (helpContent.faqs && helpContent.faqs.length > 0
+    ? helpContent.faqs
+    : DEFAULT_HELP_CONTENT.faqs
+  ).filter((f) => f.isActive !== false);
 
-  const filteredFaqs = FAQS.filter(
+  const filteredFaqs = faqsList.filter(
     (f) =>
-      f.q.toLowerCase().includes(faqSearch.toLowerCase()) ||
-      f.a.toLowerCase().includes(faqSearch.toLowerCase())
+      f.question.toLowerCase().includes(faqSearch.toLowerCase()) ||
+      f.answer.toLowerCase().includes(faqSearch.toLowerCase()) ||
+      (f.category || '').toLowerCase().includes(faqSearch.toLowerCase())
   );
 
   return (
@@ -220,7 +215,18 @@ export const HelpCenterView: React.FC<HelpCenterViewProps> = ({
                   </span>
                   <span>{tab.label}</span>
                 </div>
-                <ChevronRight className={`w-3.5 h-3.5 ${isActive ? 'text-white' : 'text-slate-400'}`} />
+                <div className="flex items-center gap-2">
+                  {tab.badge && (
+                    <span
+                      className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full ${
+                        isActive ? 'bg-white/20 text-white' : 'bg-blue-100 text-[#245BFF]'
+                      }`}
+                    >
+                      {tab.badge}
+                    </span>
+                  )}
+                  <ChevronRight className={`w-3.5 h-3.5 ${isActive ? 'text-white' : 'text-slate-400'}`} />
+                </div>
               </button>
             );
           })}
@@ -566,14 +572,14 @@ export const HelpCenterView: React.FC<HelpCenterViewProps> = ({
                   const isOpen = openFaq === idx;
                   return (
                     <div
-                      key={idx}
+                      key={faq.id || idx}
                       className="border border-slate-200 rounded-xl overflow-hidden transition-all bg-white"
                     >
                       <button
                         onClick={() => setOpenFaq(isOpen ? null : idx)}
                         className="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50 cursor-pointer"
                       >
-                        <span className="text-xs font-bold text-slate-900 pr-4">{faq.q}</span>
+                        <span className="text-xs font-bold text-slate-900 pr-4">{faq.question || (faq as any).q}</span>
                         <ChevronDown
                           className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${
                             isOpen ? 'rotate-180 text-[#245BFF]' : ''
@@ -582,7 +588,7 @@ export const HelpCenterView: React.FC<HelpCenterViewProps> = ({
                       </button>
                       {isOpen && (
                         <div className="px-4 pb-4 text-xs text-slate-600 border-t border-slate-100 pt-3 bg-[#F8FAFC]/50 leading-relaxed">
-                          {faq.a}
+                          {faq.answer || (faq as any).a}
                         </div>
                       )}
                     </div>

@@ -22,7 +22,12 @@ import {
   Home,
   AlertCircle,
   MapPin,
+  Settings,
+  LogOut,
+  Menu,
+  ChevronRight,
 } from 'lucide-react';
+import { BrandLogo } from '../layout/BrandLogo';
 import { Product, Order, OrderStatus, PaymentStatus, SportCategory, ProductSegment } from '../../types';
 import {
   fetchProducts,
@@ -44,13 +49,26 @@ import { ProductImageManager } from './ProductImageManager';
 import { HomePageCMS } from './HomePageCMS';
 import { PaymentSettingsManager } from './PaymentSettingsManager';
 import { PickupLocationsManager } from './PickupLocationsManager';
-import { CreditCard as PaymentIcon } from 'lucide-react';
+import { HelpCenterCMS } from './HelpCenterCMS';
+import { AdminAccountsManager } from './AdminAccountsManager';
+import { CreditCard as PaymentIcon, HelpCircle, ShieldCheck } from 'lucide-react';
+
+export type AdminDashboardTab =
+  | 'overview'
+  | 'products'
+  | 'orders'
+  | 'pickup_points'
+  | 'home_cms'
+  | 'content'
+  | 'help_center'
+  | 'payments'
+  | 'admin_accounts';
 
 interface AdminDashboardProps {
   isOpen: boolean;
   onClose: () => void;
   onRefreshCatalog: () => void;
-  initialTab?: 'overview' | 'products' | 'orders' | 'pickup_points' | 'home_cms' | 'content' | 'payments';
+  initialTab?: AdminDashboardTab;
 }
 
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({
@@ -59,10 +77,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   onRefreshCatalog,
   initialTab,
 }) => {
-  const [activeTab, setActiveTab] = useState<'overview' | 'products' | 'orders' | 'pickup_points' | 'home_cms' | 'content' | 'payments'>(initialTab || 'overview');
+  const [activeTab, setActiveTab] = useState<AdminDashboardTab>(initialTab || 'overview');
   const [products, setProducts] = useState<Product[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     if (isOpen && initialTab) {
@@ -418,147 +437,322 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   });
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto">
-      <div onClick={onClose} className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs" />
+    <div className="fixed inset-0 z-50 overflow-hidden flex items-center justify-center p-2 sm:p-4 md:p-6 bg-slate-900/65 backdrop-blur-xs">
+      <div onClick={onClose} className="fixed inset-0 cursor-pointer" aria-label="Close modal overlay" />
 
-      <div className="min-h-screen px-4 text-center flex items-center justify-center p-4">
-        <div className="admin-console font-soria inline-block w-full max-w-5xl my-8 text-left align-middle bg-white border border-slate-200 shadow-2xl rounded-xl overflow-hidden relative text-[#111111]">
-          {/* Header */}
-          <div className="p-5 border-b border-slate-200/90 bg-white flex items-center justify-between">
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-sans text-lg font-bold text-[#111111]">
-                  Athlete Store Command Console
+      <div className="admin-console font-sans relative z-10 w-full max-w-7xl h-[94vh] max-h-[960px] bg-white border border-slate-200/90 shadow-2xl rounded-2xl overflow-hidden flex flex-col md:flex-row text-[#111111]">
+        {/* Left-Side Navigation Sidebar (Matching uploaded reference image) */}
+        <aside className="w-full md:w-72 lg:w-80 shrink-0 border-b md:border-b-0 md:border-r border-slate-200/90 bg-white flex flex-col justify-between h-auto md:h-full z-20">
+          {/* Top Brand & Header Section */}
+          <div className="p-4 sm:p-5 border-b border-slate-100 bg-white">
+            <BrandLogo variant="sidebar" onClick={() => setActiveTab('overview')} />
+            <div className="mt-3 flex items-center justify-between px-3 py-1.5 bg-[#F8FAFC] border border-slate-200/70 rounded-xl">
+              <div className="flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
+                  Store Console
                 </span>
-                <span className="text-[11px] bg-[#EEF3FF] text-[#245BFF] border border-blue-200 px-2.5 py-0.5 rounded font-mono font-bold uppercase">
+              </div>
+              <span className="text-[10px] font-bold text-[#245BFF] bg-[#EEF3FF] border border-blue-200/80 px-2 py-0.5 rounded-full uppercase tracking-wider">
+                Live Store
+              </span>
+            </div>
+
+            {/* Mobile toggle button when screen is narrow */}
+            <div className="mt-2.5 md:hidden flex items-center justify-between">
+              <span className="text-xs font-semibold text-slate-500">
+                Menu: <span className="text-slate-900 font-bold capitalize">{activeTab.replace('_', ' ')}</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="px-3 py-1 text-xs font-bold text-[#245BFF] bg-[#EEF3FF] border border-blue-200 rounded-lg flex items-center gap-1 cursor-pointer"
+              >
+                <Menu className="w-3.5 h-3.5" />
+                <span>{mobileMenuOpen ? 'Hide Menu' : 'Change Tab'}</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Vertical Navigation Links - Styled like reference image */}
+          <nav className={`flex-1 overflow-y-auto px-3 py-3.5 space-y-1.5 ${mobileMenuOpen ? 'block' : 'hidden md:block'}`}>
+            {/* 1. Overview & Metrics */}
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('overview');
+                setIsEditingProduct(false);
+                setMobileMenuOpen(false);
+              }}
+              className={`w-full flex items-center justify-between px-4 py-3 rounded-2xl text-xs font-semibold cursor-pointer transition-all ${
+                activeTab === 'overview'
+                  ? 'bg-[#EEF3FF] text-[#245BFF] font-bold shadow-xs'
+                  : 'text-slate-700 hover:text-slate-900 hover:bg-slate-50/90 font-medium'
+              }`}
+            >
+              <div className="flex items-center gap-3.5 min-w-0">
+                <Home className={`w-4 h-4 shrink-0 ${activeTab === 'overview' ? 'text-[#245BFF]' : 'text-slate-400'}`} />
+                <span className="truncate">Overview &amp; Metrics</span>
+              </div>
+            </button>
+
+            {/* 2. Equipment Catalog CRUD */}
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('products');
+                setIsEditingProduct(false);
+                setMobileMenuOpen(false);
+              }}
+              className={`w-full flex items-center justify-between px-4 py-3 rounded-2xl text-xs font-semibold cursor-pointer transition-all ${
+                activeTab === 'products'
+                  ? 'bg-[#EEF3FF] text-[#245BFF] font-bold shadow-xs'
+                  : 'text-slate-700 hover:text-slate-900 hover:bg-slate-50/90 font-medium'
+              }`}
+            >
+              <div className="flex items-center gap-3.5 min-w-0">
+                <Package className={`w-4 h-4 shrink-0 ${activeTab === 'products' ? 'text-[#245BFF]' : 'text-slate-400'}`} />
+                <span className="truncate">Equipment Catalog</span>
+              </div>
+              <span className="text-[10px] font-bold text-blue-600 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-full uppercase shrink-0">
+                {products.length}
+              </span>
+            </button>
+
+            {/* 3. Customer Orders (ADMIN badge matching reference image) */}
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('orders');
+                setIsEditingProduct(false);
+                setMobileMenuOpen(false);
+              }}
+              className={`w-full flex items-center justify-between px-4 py-3 rounded-2xl text-xs font-semibold cursor-pointer transition-all ${
+                activeTab === 'orders'
+                  ? 'bg-[#EEF3FF] text-[#245BFF] font-bold shadow-xs'
+                  : 'text-slate-700 hover:text-slate-900 hover:bg-slate-50/90 font-medium'
+              }`}
+            >
+              <div className="flex items-center gap-3.5 min-w-0">
+                <ShoppingBag className={`w-4 h-4 shrink-0 ${activeTab === 'orders' ? 'text-[#245BFF]' : 'text-slate-400'}`} />
+                <span className="truncate">Customer Orders</span>
+              </div>
+              <span className="text-[10px] font-bold text-amber-700 bg-[#FFFBEB] border border-amber-300 px-2.5 py-0.5 rounded-full uppercase tracking-wider shrink-0 shadow-2xs">
+                ADMIN
+              </span>
+            </button>
+
+            {/* 4. Pickup Points */}
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('pickup_points');
+                setIsEditingProduct(false);
+                setMobileMenuOpen(false);
+              }}
+              className={`w-full flex items-center justify-between px-4 py-3 rounded-2xl text-xs font-semibold cursor-pointer transition-all ${
+                activeTab === 'pickup_points'
+                  ? 'bg-[#EEF3FF] text-[#245BFF] font-bold shadow-xs'
+                  : 'text-slate-700 hover:text-slate-900 hover:bg-slate-50/90 font-medium'
+              }`}
+            >
+              <div className="flex items-center gap-3.5 min-w-0">
+                <MapPin className={`w-4 h-4 shrink-0 ${activeTab === 'pickup_points' ? 'text-[#245BFF]' : 'text-slate-400'}`} />
+                <span className="truncate">Pickup Points</span>
+              </div>
+            </button>
+
+            {/* 5. Home Page CMS */}
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('home_cms');
+                setIsEditingProduct(false);
+                setMobileMenuOpen(false);
+              }}
+              className={`w-full flex items-center justify-between px-4 py-3 rounded-2xl text-xs font-semibold cursor-pointer transition-all ${
+                activeTab === 'home_cms'
+                  ? 'bg-[#EEF3FF] text-[#245BFF] font-bold shadow-xs'
+                  : 'text-slate-700 hover:text-slate-900 hover:bg-slate-50/90 font-medium'
+              }`}
+            >
+              <div className="flex items-center gap-3.5 min-w-0">
+                <Globe className={`w-4 h-4 shrink-0 ${activeTab === 'home_cms' ? 'text-[#245BFF]' : 'text-slate-400'}`} />
+                <span className="truncate">Home Page CMS</span>
+              </div>
+            </button>
+
+            {/* 6. About & Contact CMS */}
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('content');
+                setIsEditingProduct(false);
+                setMobileMenuOpen(false);
+              }}
+              className={`w-full flex items-center justify-between px-4 py-3 rounded-2xl text-xs font-semibold cursor-pointer transition-all ${
+                activeTab === 'content'
+                  ? 'bg-[#EEF3FF] text-[#245BFF] font-bold shadow-xs'
+                  : 'text-slate-700 hover:text-slate-900 hover:bg-slate-50/90 font-medium'
+              }`}
+            >
+              <div className="flex items-center gap-3.5 min-w-0">
+                <FileText className={`w-4 h-4 shrink-0 ${activeTab === 'content' ? 'text-[#245BFF]' : 'text-slate-400'}`} />
+                <span className="truncate">About &amp; Contact CMS</span>
+              </div>
+            </button>
+
+            {/* 7. Help Tab & FAQs (User requested Help tab editor) */}
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('help_center');
+                setIsEditingProduct(false);
+                setMobileMenuOpen(false);
+              }}
+              className={`w-full flex items-center justify-between px-4 py-3 rounded-2xl text-xs font-semibold cursor-pointer transition-all ${
+                activeTab === 'help_center'
+                  ? 'bg-[#EEF3FF] text-[#245BFF] font-bold shadow-xs'
+                  : 'text-slate-700 hover:text-slate-900 hover:bg-slate-50/90 font-medium'
+              }`}
+            >
+              <div className="flex items-center gap-3.5 min-w-0">
+                <HelpCircle className={`w-4 h-4 shrink-0 ${activeTab === 'help_center' ? 'text-[#245BFF]' : 'text-slate-400'}`} />
+                <span className="truncate">Help Tab &amp; FAQs</span>
+              </div>
+              <span className="text-[9px] font-black text-[#245BFF] bg-blue-100/70 border border-blue-300 px-2 py-0.5 rounded-full uppercase tracking-wider shrink-0">
+                NEW
+              </span>
+            </button>
+
+            {/* 8. Payment & Settlement */}
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('payments');
+                setIsEditingProduct(false);
+                setMobileMenuOpen(false);
+              }}
+              className={`w-full flex items-center justify-between px-4 py-3 rounded-2xl text-xs font-semibold cursor-pointer transition-all ${
+                activeTab === 'payments'
+                  ? 'bg-[#EEF3FF] text-[#245BFF] font-bold shadow-xs'
+                  : 'text-slate-700 hover:text-slate-900 hover:bg-slate-50/90 font-medium'
+              }`}
+            >
+              <div className="flex items-center gap-3.5 min-w-0">
+                <PaymentIcon className={`w-4 h-4 shrink-0 ${activeTab === 'payments' ? 'text-[#245BFF]' : 'text-slate-400'}`} />
+                <span className="truncate">Payment &amp; Settlement</span>
+              </div>
+              <span className="text-[9px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full uppercase shrink-0">
+                MOMO
+              </span>
+            </button>
+
+            {/* 9. Admin & Staff Roles */}
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('admin_accounts');
+                setIsEditingProduct(false);
+                setMobileMenuOpen(false);
+              }}
+              className={`w-full flex items-center justify-between px-4 py-3 rounded-2xl text-xs font-semibold cursor-pointer transition-all ${
+                activeTab === 'admin_accounts'
+                  ? 'bg-[#EEF3FF] text-[#245BFF] font-bold shadow-xs'
+                  : 'text-slate-700 hover:text-slate-900 hover:bg-slate-50/90 font-medium'
+              }`}
+            >
+              <div className="flex items-center gap-3.5 min-w-0">
+                <ShieldCheck className={`w-4 h-4 shrink-0 ${activeTab === 'admin_accounts' ? 'text-emerald-600' : 'text-slate-400'}`} />
+                <span className="truncate">Admin &amp; Staff Roles</span>
+              </div>
+              <span className="text-[9px] font-bold text-purple-700 bg-purple-50 border border-purple-200 px-2 py-0.5 rounded-full uppercase shrink-0">
+                SECURITY
+              </span>
+            </button>
+          </nav>
+
+          {/* Bottom Profile & Return Button - Matching Uploaded Reference Image */}
+          <div className="p-4 border-t border-slate-100 bg-white space-y-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('admin_accounts');
+                setIsEditingProduct(false);
+                setMobileMenuOpen(false);
+              }}
+              className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors cursor-pointer"
+            >
+              <Settings className="w-4 h-4 text-slate-400" />
+              <span>Profile &amp; Settings</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onClose}
+              className="w-full py-3 px-4 rounded-2xl bg-[#EEF3FF] hover:bg-[#DCE7FF] text-[#245BFF] font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs active:scale-[0.99]"
+            >
+              <LogOut className="w-4 h-4 text-[#245BFF]" />
+              <span>Close Console &amp; Return</span>
+            </button>
+          </div>
+        </aside>
+
+        {/* Right Main Content Pane */}
+        <main className="flex-1 min-w-0 flex flex-col h-full bg-[#F8FAFC] overflow-hidden">
+          {/* Top Header of right pane */}
+          <div className="p-4 sm:px-6 sm:py-4 border-b border-slate-200/90 bg-white flex items-center justify-between gap-4 shrink-0">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <h2 className="font-sans text-base sm:text-lg font-bold text-slate-900 leading-tight">
+                  {activeTab === 'overview' && 'Overview & Store Metrics'}
+                  {activeTab === 'products' && 'Equipment Catalog CRUD'}
+                  {activeTab === 'orders' && 'Customer Orders Fulfillment'}
+                  {activeTab === 'pickup_points' && 'Pickup Points & Depots'}
+                  {activeTab === 'home_cms' && 'Home Page CMS Editor'}
+                  {activeTab === 'content' && 'About & Contact CMS'}
+                  {activeTab === 'help_center' && 'Help Tab & Knowledge Base'}
+                  {activeTab === 'payments' && 'Payment & Settlement Settings'}
+                  {activeTab === 'admin_accounts' && 'Admin & Staff Roles Management'}
+                </h2>
+                <span className="text-[10px] bg-[#EEF3FF] text-[#245BFF] border border-blue-200 px-2 py-0.5 rounded font-mono font-bold uppercase">
                   Live Firestore CRUD
                 </span>
               </div>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Full inventory management, sport &amp; equipment categorization, and customer order fulfillment
+              <p className="text-xs text-slate-500 mt-0.5 line-clamp-1">
+                {activeTab === 'overview' && 'Real-time sales velocity, revenue metrics, and inventory monitoring.'}
+                {activeTab === 'products' && 'Manage sport equipment, high-res photos, stock quantities, and pricing.'}
+                {activeTab === 'orders' && 'Track incoming athlete orders, inspect payment receipts, and dispatch.'}
+                {activeTab === 'pickup_points' && 'Configure collection points and pickup depots across Kampala and Uganda.'}
+                {activeTab === 'home_cms' && 'Customize promotional banners, featured sports categories, and home copy.'}
+                {activeTab === 'content' && 'Edit brand story, athlete mission statement, phone numbers, and location.'}
+                {activeTab === 'help_center' && 'Manage customer FAQs, return policy guides, and ordering instructions.'}
+                {activeTab === 'payments' && 'Configure MoMoPay MTN/Airtel merchant numbers and payment channels.'}
+                {activeTab === 'admin_accounts' && 'Manage store administrators, authorized email addresses, and security access.'}
               </p>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 shrink-0">
               <button
                 onClick={loadData}
-                className="p-2 text-slate-500 hover:text-[#111111] hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+                className="p-2 text-slate-500 hover:text-[#111111] hover:bg-slate-100 rounded-lg transition-colors cursor-pointer flex items-center gap-1.5 text-xs font-semibold border border-slate-200/80"
                 title="Refresh database"
               >
-                <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-[#245BFF]' : ''}`} />
+                <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-[#245BFF]' : ''}`} />
+                <span className="hidden sm:inline">Refresh Data</span>
               </button>
               <button
                 onClick={onClose}
                 className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+                title="Close console"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
           </div>
 
-          {/* Tab Navigation */}
-          <div className="flex border-b border-slate-200 bg-[#F8FAFC] px-5 text-xs font-semibold">
-            <button
-              onClick={() => {
-                setActiveTab('overview');
-                setIsEditingProduct(false);
-              }}
-              className={`py-3 px-4 border-b-2 cursor-pointer transition-colors ${
-                activeTab === 'overview'
-                  ? 'border-[#245BFF] text-[#245BFF] font-bold'
-                  : 'border-transparent text-slate-600 hover:text-[#111111]'
-              }`}
-            >
-              Overview &amp; Metrics
-            </button>
-            <button
-              onClick={() => {
-                setActiveTab('products');
-                setIsEditingProduct(false);
-              }}
-              className={`py-3 px-4 border-b-2 cursor-pointer transition-colors flex items-center gap-1.5 ${
-                activeTab === 'products'
-                  ? 'border-[#245BFF] text-[#245BFF] font-bold'
-                  : 'border-transparent text-slate-600 hover:text-[#111111]'
-              }`}
-            >
-              <Package className="w-3.5 h-3.5" />
-              <span>Equipment Catalog CRUD ({products.length})</span>
-            </button>
-            <button
-              onClick={() => {
-                setActiveTab('orders');
-                setIsEditingProduct(false);
-              }}
-              className={`py-3 px-4 border-b-2 cursor-pointer transition-colors flex items-center gap-1.5 ${
-                activeTab === 'orders'
-                  ? 'border-[#245BFF] text-[#245BFF] font-bold'
-                  : 'border-transparent text-slate-600 hover:text-[#111111]'
-              }`}
-            >
-              <ShoppingBag className="w-3.5 h-3.5" />
-              <span>Customer Orders ({orders.length})</span>
-            </button>
-            <button
-              onClick={() => {
-                setActiveTab('pickup_points');
-                setIsEditingProduct(false);
-              }}
-              className={`py-3 px-4 border-b-2 cursor-pointer transition-colors flex items-center gap-1.5 ${
-                activeTab === 'pickup_points'
-                  ? 'border-[#245BFF] text-[#245BFF] font-bold'
-                  : 'border-transparent text-slate-600 hover:text-[#111111]'
-              }`}
-            >
-              <MapPin className="w-3.5 h-3.5 text-[#245BFF]" />
-              <span>Pickup Points</span>
-            </button>
-            <button
-              onClick={() => {
-                setActiveTab('home_cms');
-                setIsEditingProduct(false);
-              }}
-              className={`py-3 px-4 border-b-2 cursor-pointer transition-colors flex items-center gap-1.5 ${
-                activeTab === 'home_cms'
-                  ? 'border-[#245BFF] text-[#245BFF] font-bold'
-                  : 'border-transparent text-slate-600 hover:text-[#111111]'
-              }`}
-            >
-              <Home className="w-3.5 h-3.5" />
-              <span>Home Page CMS</span>
-            </button>
-            <button
-              onClick={() => {
-                setActiveTab('content');
-                setIsEditingProduct(false);
-              }}
-              className={`py-3 px-4 border-b-2 cursor-pointer transition-colors flex items-center gap-1.5 ${
-                activeTab === 'content'
-                  ? 'border-[#245BFF] text-[#245BFF] font-bold'
-                  : 'border-transparent text-slate-600 hover:text-[#111111]'
-              }`}
-            >
-              <FileText className="w-3.5 h-3.5" />
-              <span>About &amp; Contact CMS</span>
-            </button>
-            <button
-              onClick={() => {
-                setActiveTab('payments');
-                setIsEditingProduct(false);
-              }}
-              className={`py-3 px-4 border-b-2 cursor-pointer transition-colors flex items-center gap-1.5 ${
-                activeTab === 'payments'
-                  ? 'border-[#245BFF] text-[#245BFF] font-bold'
-                  : 'border-transparent text-slate-600 hover:text-[#111111]'
-              }`}
-            >
-              <PaymentIcon className="w-3.5 h-3.5 text-[#245BFF]" />
-              <span>Payment &amp; Settlement</span>
-            </button>
-          </div>
-
-          {/* Modal Content */}
-          <div className="p-6 max-h-[75vh] overflow-y-auto">
+          {/* Modal Content Scroll Area */}
+          <div className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
             {/* OVERVIEW TAB */}
             {activeTab === 'overview' && (
               <div className="space-y-6">
@@ -1726,8 +1920,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             {activeTab === 'payments' && (
               <PaymentSettingsManager />
             )}
+
+            {/* HELP CENTER & FAQS CMS TAB */}
+            {activeTab === 'help_center' && (
+              <HelpCenterCMS />
+            )}
+
+            {/* ADMIN & STAFF ROLES MANAGEMENT TAB */}
+            {activeTab === 'admin_accounts' && (
+              <AdminAccountsManager />
+            )}
           </div>
-        </div>
+        </main>
       </div>
 
       {/* In-App Product Delete Confirmation Dialog (Iframe-Safe, No window.confirm) */}

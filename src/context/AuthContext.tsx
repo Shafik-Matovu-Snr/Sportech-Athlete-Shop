@@ -16,6 +16,7 @@ import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { auth, googleProvider, db } from '../services/firebase';
 import { UserProfile } from '../types';
 import { customerAuthService, AppUserSession } from '../services/customerAuth';
+import { adminAccountsService, MASTER_ADMIN_EMAIL } from '../services/adminAccounts';
 
 interface AuthContextType {
   user: User | AppUserSession | null;
@@ -36,8 +37,6 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const MASTER_ADMIN_EMAIL = 'shafikmatovusnr@gmail.com';
-
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | AppUserSession | null>(null);
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
@@ -46,12 +45,26 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isDemoAdminMode, setDemoAdminMode] = useState(false);
 
   useEffect(() => {
+    // Sync remote admin registry on load
+    adminAccountsService.getAdminAccounts().then(() => {
+      const currentEmail = user?.email || customerAuthService.getActiveSession()?.email;
+      if (currentEmail) {
+        setIsDbAdmin(adminAccountsService.isAuthorizedAdmin(currentEmail));
+      }
+    }).catch(() => {});
+
+    const handleRegistryUpdated = () => {
+      const currentEmail = user?.email || customerAuthService.getActiveSession()?.email;
+      setIsDbAdmin(adminAccountsService.isAuthorizedAdmin(currentEmail));
+    };
+    window.addEventListener('sportech_admin_registry_updated', handleRegistryUpdated);
+
     // 1. Initial check for local active athlete session
     const activeLocal = customerAuthService.getActiveSession();
     if (activeLocal) {
       setUser(activeLocal);
-      const isMaster = activeLocal.email?.toLowerCase() === MASTER_ADMIN_EMAIL.toLowerCase();
-      setIsDbAdmin(isMaster);
+      const isAuthAdmin = adminAccountsService.isAuthorizedAdmin(activeLocal.email);
+      setIsDbAdmin(isAuthAdmin);
 
       const acc = customerAuthService.findAccountByEmail(activeLocal.email || '');
       setUserProfile({
@@ -122,9 +135,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       if (currentUser) {
         setUser(currentUser);
-        // Check if user is master admin by email
-        const isMaster = currentUser.email?.toLowerCase() === MASTER_ADMIN_EMAIL.toLowerCase();
-        setIsDbAdmin(isMaster);
+        // Check if user is authorized admin or master admin
+        const isAuthAdmin = adminAccountsService.isAuthorizedAdmin(currentUser.email);
+        setIsDbAdmin(isAuthAdmin);
 
         // Resolve real photo from Google account or provider
         const resolvedPhoto =
@@ -186,8 +199,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const localSession = customerAuthService.getActiveSession();
         if (localSession) {
           setUser(localSession);
-          const isMaster = localSession.email?.toLowerCase() === MASTER_ADMIN_EMAIL.toLowerCase();
-          setIsDbAdmin(isMaster);
+          const isAuthAdmin = adminAccountsService.isAuthorizedAdmin(localSession.email);
+          setIsDbAdmin(isAuthAdmin);
         } else {
           setUser(null);
           setUserProfile(null);
@@ -197,7 +210,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setLoading(false);
     });
 
-    return () => unsubscribe();
+    return () => {
+      unsubscribe();
+      window.removeEventListener('sportech_admin_registry_updated', handleRegistryUpdated);
+    };
   }, []);
 
   const signInWithGoogle = async (preferRedirect = false) => {
